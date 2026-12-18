@@ -1,0 +1,25 @@
+name: Refresh Climi Weather SEO
+on:
+  schedule:
+    - cron: '0 * * * *' # Runs automatically every hour
+  workflow_dispatch:    # Lets you run it manually anytime
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate 31 pre-rendered city pages
+        run: python3 generate_climi_seo.py
+      - name: Commit updated HTML & sitemap
+        run: |
+          git config user.name "ClimiBot"
+          git config user.email "bot@climi.net"
+          git add dist/
+          git commit -m "Update live weather data" || exit 0
+          git push
