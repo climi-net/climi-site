@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://climi.net/sitemap.xml
