@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Climi — Programmatic SEO Static Site Generator
+Climi.net — Programmatic SEO Static Site Generator
 --------------------------------------------------
 Fetches live weather & AQI from Open-Meteo (no API key required)
 and generates pre-rendered, Google-indexable HTML pages + sitemap.xml.
@@ -490,7 +490,10 @@ def main():
         <p class="text-sm text-slate-600 mt-1 max-w-2xl">Instant local weather, UV index, rain chance, and US AQI for your location or any city worldwide.</p>
       </div>
       <div class="relative w-full sm:w-80 shrink-0">
-        <input id="citySearch" type="text" autocomplete="off" placeholder="Search any city worldwide..." class="w-full text-sm bg-white border border-slate-300 rounded-xl pl-4 pr-10 py-2.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <div class="flex gap-1.5">
+          <input id="citySearch" type="text" autocomplete="off" placeholder="Search any city worldwide..." class="w-full text-sm bg-white border border-slate-300 rounded-xl px-4 py-2.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <button id="searchBtn" type="button" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer shrink-0">Go</button>
+        </div>
         <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-50 max-h-72 overflow-y-auto"></div>
       </div>
     </div>
@@ -612,32 +615,72 @@ def main():
 
     // Global City Search
     const searchInput = document.getElementById('citySearch');
+    const searchBtn = document.getElementById('searchBtn');
     const dropdown = document.getElementById('searchDropdown');
     let timer = null;
+    let lastResults = [];
+
+    async function runSearch(q, autoSelectFirst) {{
+      if (q.length < 2) {{ dropdown.classList.add('hidden'); return; }}
+      dropdown.innerHTML = '<div class="px-4 py-3 text-xs text-slate-500">Searching...</div>';
+      dropdown.classList.remove('hidden');
+      try {{
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${{encodeURIComponent(q)}}&count=6&language=en&format=json`);
+        const data = await res.json();
+        lastResults = data.results || [];
+        if (!lastResults.length) {{
+          dropdown.innerHTML = '<div class="px-4 py-3 text-xs text-slate-500">No cities found.</div>';
+          return;
+        }}
+        if (autoSelectFirst) {{
+          const item = lastResults[0];
+          dropdown.classList.add('hidden');
+          searchInput.value = '';
+          loadWeather(item.latitude, item.longitude, `${{item.name}}${{item.admin1 ? ', ' + item.admin1 : ''}}`, item.country_code || '');
+          return;
+        }}
+        dropdown.innerHTML = lastResults.map((item, idx) =>
+          `<button type="button" data-idx="${{idx}}" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 border-b border-slate-100 last:border-b-0 flex items-center justify-between cursor-pointer">
+            <span class="text-sm font-medium text-slate-900">${{item.name}} <span class="text-xs text-slate-500">${{[item.admin1, item.country].filter(Boolean).join(', ')}}</span></span>
+            <span class="text-[10px] font-bold bg-slate-100 px-1.5 py-0.5 rounded">${{item.country_code || ''}}</span>
+          </button>`
+        ).join('');
+      }} catch (err) {{
+        dropdown.innerHTML = '<div class="px-4 py-3 text-xs text-rose-600">Search unavailable. Please try again.</div>';
+      }}
+    }}
 
     searchInput.addEventListener('input', (e) => {{
       const q = e.target.value.trim();
       clearTimeout(timer);
-      if (q.length < 2) {{ dropdown.classList.add('hidden'); return; }}
-      timer = setTimeout(async () => {{
-        try {{
-          const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${{encodeURIComponent(q)}}&count=6&language=en&format=json`);
-          const data = await res.json();
-          if (!data.results || !data.results.length) {{
-            dropdown.innerHTML = '<div class="px-4 py-3 text-xs text-slate-500">No cities found.</div>';
-          }} else {{
-            dropdown.innerHTML = data.results.map(item =>
-              `<button type="button" data-lat="${{item.latitude}}" data-lon="${{item.longitude}}" data-label="${{item.name}}${{item.admin1 ? ', ' + item.admin1 : ''}}" data-cc="${{item.country_code || ''}}" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 border-b border-slate-100 last:border-b-0 flex items-center justify-between cursor-pointer">
-                <span class="text-sm font-medium text-slate-900">${{item.name}} <span class="text-xs text-slate-500">${{[item.admin1, item.country].filter(Boolean).join(', ')}}</span></span>
-                <span class="text-[10px] font-bold bg-slate-100 px-1.5 py-0.5 rounded">${{item.country_code || ''}}</span>
-              </button>`
-            ).join('');
-          }}
-          dropdown.classList.remove('hidden');
-        }} catch (err) {{
-          dropdown.classList.add('hidden');
-        }}
-      }}, 250);
+      timer = setTimeout(() => runSearch(q, false), 250);
+    }});
+
+    searchInput.addEventListener('keydown', (e) => {{
+      if (e.key === 'Enter') {{
+        e.preventDefault();
+        clearTimeout(timer);
+        runSearch(searchInput.value.trim(), true);
+      }}
+    }});
+
+    searchBtn.addEventListener('click', () => {{
+      clearTimeout(timer);
+      runSearch(searchInput.value.trim(), true);
+    }});
+
+    dropdown.addEventListener('click', (e) => {{
+      const btn = e.target.closest('button[data-idx]');
+      if (!btn) return;
+      const item = lastResults[parseInt(btn.dataset.idx, 10)];
+      if (!item) return;
+      dropdown.classList.add('hidden');
+      searchInput.value = '';
+      loadWeather(item.latitude, item.longitude, `${{item.name}}${{item.admin1 ? ', ' + item.admin1 : ''}}`, item.country_code || '');
+    }});
+
+    document.addEventListener('click', (e) => {{
+      if (!searchInput.contains(e.target) && !searchBtn.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.add('hidden');
     }});
 
     dropdown.addEventListener('click', (e) => {{
