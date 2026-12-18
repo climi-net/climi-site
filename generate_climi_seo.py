@@ -384,6 +384,12 @@ def render_city_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Di
         },
     ]
     schema_json = json.dumps(schema_obj, indent=2)
+    widget_url = f"{SITE_URL}/widget{rel_url}"
+    embed_snippet = (
+        f'&lt;iframe src="{widget_url}" width="300" height="140" frameborder="0" '
+        f'title="{city["name"]}, {city["state"]} Weather by climi.net"&gt;&lt;/iframe&gt;\n'
+        f'&lt;p style="font-size:11px;margin:4px 0 0;"&gt;&lt;a href="{canonical}"&gt;{city["name"]} Weather by climi.net&lt;/a&gt;&lt;/p&gt;'
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -450,8 +456,69 @@ def render_city_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Di
         <p class="text-xs text-slate-600 mt-1">The current US Air Quality Index (AQI) in {city['name']} is {aqi_val}.</p>
       </div>
     </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
+      <h2 class="font-bold text-lg">Free Embeddable Weather Widget</h2>
+      <p class="text-xs text-slate-600">Add live {city['name']} weather to your blog, hotel site, or local directory. Updates automatically every hour.</p>
+      <div class="overflow-x-auto">
+        <iframe src="/widget{rel_url}" width="300" height="140" frameborder="0" title="{city['name']} Weather Widget" style="border:1px solid #e2e8f0;border-radius:12px;"></iframe>
+      </div>
+      <textarea id="embedCode" readonly rows="3" style="width:100%;font-family:monospace;font-size:11px;background:#0f172a;color:#7dd3fc;padding:10px;border-radius:10px;border:1px solid #334155;resize:none;">{embed_snippet}</textarea>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="const ta=document.getElementById('embedCode');ta.select();navigator.clipboard&&navigator.clipboard.writeText(ta.value);document.getElementById('copyMsg').style.display='inline';" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition">Copy Embed Code</button>
+        <span id="copyMsg" style="display:none;font-size:12px;color:#059669;font-weight:600;">Copied!</span>
+      </div>
+    </section>
   </main>
 {get_footer_html()}
+</body>
+</html>
+"""
+
+
+def render_widget_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Dict[str, Any]) -> str:
+    """Render a compact, zero-JS embeddable weather widget for a city."""
+    canonical = f"{SITE_URL}{city_path(city)}"
+    cur = weather.get("current", {}) or {}
+    daily = weather.get("daily", {}) or {}
+    aqi_val = (aqi_data.get("current", {}) or {}).get("us_aqi", "N/A")
+    temp_c = cur.get("temperature_2m")
+    wmo_code = cur.get("weather_code", 0)
+    condition = decode_wmo(wmo_code) if wmo_code is not None else "Clear"
+    uv_max = (daily.get("uv_index_max") or [0])[0] or 0
+    temp_str = f"{round(temp_c)}°C" if isinstance(temp_c, (int, float)) else "--"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>{city['name']} Weather Widget | climi.net</title>
+  <style>
+    *{{box-sizing:border-box;margin:0;padding:0}}
+    body{{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#0f172a,#082f49);color:#fff;padding:14px;height:100vh;display:flex;flex-direction:column;justify-content:space-between}}
+    a{{color:#7dd3fc;text-decoration:none;font-weight:600}}
+    a:hover{{text-decoration:underline}}
+    .top{{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}}
+    .city{{font-size:15px;font-weight:800;line-height:1.2}}
+    .cond{{font-size:11px;color:#cbd5e1;margin-top:3px}}
+    .temp{{font-size:32px;font-weight:800;line-height:1}}
+    .meta{{display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="city">{city['name']}, {city['state']}</div>
+      <div class="cond">{condition}</div>
+    </div>
+    <div class="temp">{temp_str}</div>
+  </div>
+  <div class="meta">
+    <span>UV {uv_max} &bull; AQI {aqi_val}</span>
+    <a href="{canonical}" target="_blank" rel="noopener">climi.net</a>
+  </div>
 </body>
 </html>
 """
@@ -764,14 +831,14 @@ def main() -> None:
     sitemap_urls: List[str] = [f"{SITE_URL}/"]
 
     # 1. Homepage
-    write_file(os.path.join(OUT_DIR, "index.html"), render_homepage(enriched))
-
-    # 2. City pages
+    # 2. City pages + Embeddable widgets
     for item in enriched:
         city = item["city"]
         rel = city_path(city).strip("/")
         out_path = os.path.join(OUT_DIR, rel, "index.html")
         write_file(out_path, render_city_html(city, item["weather"], item["aqi"]))
+        widget_path = os.path.join(OUT_DIR, "widget", rel, "index.html")
+        write_file(widget_path, render_widget_html(city, item["weather"], item["aqi"]))
         sitemap_urls.append(f"{SITE_URL}/{rel}/")
 
     # 3. Trust / AdSense-ready pages
