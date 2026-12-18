@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""
+Climi.net — Programmatic SEO Static Site Generator
+--------------------------------------------------
+Fetches live weather & AQI from Open-Meteo (no API key required)
+and generates pre-rendered, Google-indexable HTML pages + sitemap.xml.
+
+Usage:
+    python3 generate_climi_seo.py
+
+Output:
+    ./dist/{cc}/{state}/{city}/index.html
+    ./dist/sitemap.xml
+    ./dist/index.html  (Directory hub linking all city pages)
+"""
+
+import json
+import os
+import re
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+DOMAIN = "https://climi.net"
+OUTPUT_DIR = Path("dist")
+
+# Expanded Tier 1 & Global city hubs (easily scale to 500+ via cities.json)
+CITIES = [
+    # United States (Tier 1 Primary)
+    {"name": "Austin", "state": "Texas", "cc": "us", "country": "United States", "lat": 30.2672, "lon": -97.7431},
+    {"name": "Dallas", "state": "Texas", "cc": "us", "country": "United States", "lat": 32.7767, "lon": -96.7970},
+    {"name": "Houston", "state": "Texas", "cc": "us", "country": "United States", "lat": 29.7604, "lon": -95.3698},
+    {"name": "Miami", "state": "Florida", "cc": "us", "country": "United States", "lat": 25.7617, "lon": -80.1918},
+    {"name": "Orlando", "state": "Florida", "cc": "us", "country": "United States", "lat": 28.5383, "lon": -81.3792},
+    {"name": "New York", "state": "New York", "cc": "us", "country": "United States", "lat": 40.7128, "lon": -74.0060},
+    {"name": "Los Angeles", "state": "California", "cc": "us", "country": "United States", "lat": 34.0522, "lon": -118.2437},
+    {"name": "San Francisco", "state": "California", "cc": "us", "country": "United States", "lat": 37.7749, "lon": -122.4194},
+    {"name": "Chicago", "state": "Illinois", "cc": "us", "country": "United States", "lat": 41.8781, "lon": -87.6298},
+    {"name": "Denver", "state": "Colorado", "cc": "us", "country": "United States", "lat": 39.7392, "lon": -104.9903},
+    {"name": "Phoenix", "state": "Arizona", "cc": "us", "country": "United States", "lat": 33.4484, "lon": -112.0740},
+    {"name": "Seattle", "state": "Washington", "cc": "us", "country": "United States", "lat": 47.6062, "lon": -122.3321},
+    {"name": "Atlanta", "state": "Georgia", "cc": "us", "country": "United States", "lat": 33.7490, "lon": -84.3880},
+    # United Kingdom
+    {"name": "London", "state": "England", "cc": "uk", "country": "United Kingdom", "lat": 51.5074, "lon": -0.1278},
+    {"name": "Manchester", "state": "England", "cc": "uk", "country": "United Kingdom", "lat": 53.4808, "lon": -2.2426},
+    {"name": "Birmingham", "state": "England", "cc": "uk", "country": "United Kingdom", "lat": 52.4862, "lon": -1.8904},
+    {"name": "Edinburgh", "state": "Scotland", "cc": "uk", "country": "United Kingdom", "lat": 55.9533, "lon": -3.1883},
+    # Canada
+    {"name": "Toronto", "state": "Ontario", "cc": "ca", "country": "Canada", "lat": 43.6532, "lon": -79.3832},
+    {"name": "Vancouver", "state": "British Columbia", "cc": "ca", "country": "Canada", "lat": 49.2827, "lon": -123.1207},
+    {"name": "Montreal", "state": "Quebec", "cc": "ca", "country": "Canada", "lat": 45.5017, "lon": -73.5673},
+    {"name": "Calgary", "state": "Alberta", "cc": "ca", "country": "Canada", "lat": 51.0447, "lon": -114.0719},
+    # Australia
+    {"name": "Sydney", "state": "New South Wales", "cc": "au", "country": "Australia", "lat": -33.8688, "lon": 151.2093},
+    {"name": "Melbourne", "state": "Victoria", "cc": "au", "country": "Australia", "lat": -37.8136, "lon": 144.9631},
+    {"name": "Brisbane", "state": "Queensland", "cc": "au", "country": "Australia", "lat": -27.4698, "lon": 153.0251},
+    {"name": "Perth", "state": "Western Australia", "cc": "au", "country": "Australia", "lat": -31.9505, "lon": 115.8605},
+    # Global Hubs (Europe, Asia, Middle East)
+    {"name": "Dublin", "state": "Leinster", "cc": "ie", "country": "Ireland", "lat": 53.3498, "lon": -6.2603},
+    {"name": "Auckland", "state": "Auckland", "cc": "nz", "country": "New Zealand", "lat": -36.8485, "lon": 174.7633},
+    {"name": "Dubai", "state": "Dubai", "cc": "ae", "country": "United Arab Emirates", "lat": 25.2048, "lon": 55.2708},
+    {"name": "Singapore", "state": "Central", "cc": "sg", "country": "Singapore", "lat": 1.3521, "lon": 103.8198},
+    {"name": "Mumbai", "state": "Maharashtra", "cc": "in", "country": "India", "lat": 19.0760, "lon": 72.8777},
+    {"name": "Tokyo", "state": "Tokyo", "cc": "jp", "country": "Japan", "lat": 35.6762, "lon": 139.6503},
+]
+
+
+def slugify(text: str) -> str:
+    """Convert a string into a clean URL slug."""
+    return re.sub(r"[^a-z0-9]+", "-", text.lower().strip()).strip("-")
+
+
+def fetch_json(url: str) -> dict | list:
+    """Fetch JSON data using only the Python standard library."""
+    req = urllib.request.Request(url, headers={"User-Agent": "ClimiBot/1.0"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def get_batch_weather_and_aqi(cities: list[dict]) -> list[tuple[dict, int]]:
+    """Fetch weather and US AQI for all cities in batched Open-Meteo API calls."""
+    lats = ",".join(str(c["lat"]) for c in cities)
+    lons = ",".join(str(c["lon"]) for c in cities)
+
+    w_url = (
+        f"https://api.open-meteo.com/v1/forecast?"
+        f"latitude={lats}&longitude={lons}"
+        f"&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m"
+        f"&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max"
+        f"&timezone=auto"
+    )
+    a_url = f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lats}&longitude={lons}&current=us_aqi"
+
+    w_raw = fetch_json(w_url)
+    weather_list = w_raw if isinstance(w_raw, list) else [w_raw]
+
+    aqi_list = [35] * len(cities)
+    try:
+        a_raw = fetch_json(a_url)
+        a_items = a_raw if isinstance(a_raw, list) else [a_raw]
+        aqi_list = [int(item.get("current", {}).get("us_aqi") or 35) for item in a_items]
+    except Exception:
+        pass
+
+    return list(zip(weather_list, aqi_list))
+
+
+def c_to_f(c: float) -> int:
+    return round((c * 9) / 5 + 32)
+
+
+def render_city_html(city: dict, weather: dict, aqi: int, canonical_url: str) -> str:
+    """Render a fully pre-rendered, SEO-optimized HTML page for a single city."""
+    cur = weather["current"]
+    daily = weather["daily"]
+    temp_c = cur["temperature_2m"]
+    temp_f = c_to_f(temp_c)
+    humidity = cur["relative_humidity_2m"]
+    wind_kmh = cur["wind_speed_10m"]
+    rain_today = daily["precipitation_probability_max"][0] or 0
+    uv_max = round(daily["uv_index_max"][0] or 0)
+    updated_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    use_f = city["cc"] == "us"
+    temp_display = f"{temp_f}°F" if use_f else f"{round(temp_c)}°C"
+    wind_display = f"{round(wind_kmh * 0.621371)} mph" if use_f else f"{round(wind_kmh)} km/h"
+
+    # Weather-triggered high-ticket lead gen headline
+    if aqi > 100:
+        lead_title = f"Air Purifier & HVAC Pros in {city['name']}"
+        lead_service = "Whole-Home Air Purification"
+    elif temp_c <= 5:
+        lead_title = f"Heating & Pipe Insulation Pros in {city['name']}"
+        lead_service = "Heating & Pipe Insulation"
+    elif rain_today >= 50:
+        lead_title = f"Roofing & Leak Inspection in {city['name']}"
+        lead_service = "Roof Inspection & Leak Repair"
+    else:
+        lead_title = f"HVAC & AC Repair Pros in {city['name']}"
+        lead_service = "HVAC & AC Repair"
+
+    # 7-day table rows baked into HTML for Googlebot
+    rows_html = ""
+    for i, date_str in enumerate(daily["time"][:7]):
+        hi = f"{c_to_f(daily['temperature_2m_max'][i])}°F" if use_f else f"{round(daily['temperature_2m_max'][i])}°C"
+        lo = f"{c_to_f(daily['temperature_2m_min'][i])}°F" if use_f else f"{round(daily['temperature_2m_min'][i])}°C"
+        rain = daily["precipitation_probability_max"][i] or 0
+        rows_html += (
+            f"<tr>"
+            f"<td class='py-2.5 px-4 font-semibold'>{date_str}</td>"
+            f"<td class='py-2.5 px-4 text-sky-700'>{rain}%</td>"
+            f"<td class='py-2.5 px-4 font-medium'>{hi} / {lo}</td>"
+            f"</tr>\n"
+        )
+
+    title = f"{city['name']}, {city['state']} Weather Today ({temp_display}) & Home Alerts | Climi.net"
+    desc = (
+        f"Live weather in {city['name']}, {city['state']}: {temp_display}, {humidity}% humidity, "
+        f"rain risk {rain_today}%, AQI {aqi}. Get local {lead_service.lower()} alerts and 7-day forecast."
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <meta name="description" content="{desc}">
+  <link rel="canonical" href="{canonical_url}">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{desc}">
+  <meta property="og:url" content="{canonical_url}">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="/" class="font-extrabold text-xl tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></a>
+      <a href="/" class="text-xs font-semibold text-sky-700 hover:underline">All Cities →</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 space-y-6">
+      <nav class="text-xs text-slate-500">
+        <a href="/" class="hover:text-sky-600">Home</a> / {city['cc'].upper()} / {city['state']} / <strong class="text-slate-800">{city['name']}</strong>
+      </nav>
+
+      <section class="bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-6 shadow-md">
+        <p class="text-xs text-sky-300 font-semibold mb-2">Updated: {updated_str}</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold">{city['name']}, {city['state']} Weather &amp; Activity Forecast</h1>
+        <p class="text-slate-300 text-sm mt-2">Pre-rendered live forecast for {city['name']}, {city['country']}.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5">
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">Temp</div><div class="text-xl font-bold">{temp_display}</div></div>
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">Wind</div><div class="text-xl font-bold">{wind_display}</div></div>
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">Humidity</div><div class="text-xl font-bold">{humidity}%</div></div>
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">UV Index</div><div class="text-xl font-bold text-amber-300">{uv_max}</div></div>
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">US AQI</div><div class="text-xl font-bold text-emerald-300">{aqi}</div></div>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="p-4 border-b border-slate-100"><h2 class="font-bold text-lg">7-Day Forecast in {city['name']}</h2></div>
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr><th class="py-2.5 px-4">Date</th><th class="py-2.5 px-4">Rain Chance</th><th class="py-2.5 px-4">High / Low</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">{rows_html}</tbody>
+        </table>
+      </section>
+    </div>
+
+    <aside class="lg:col-span-4 space-y-6">
+      <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 shadow-sm">
+        <span class="text-[10px] font-bold uppercase text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">Free Local Quote</span>
+        <h2 class="font-extrabold text-base mt-2">{lead_title}</h2>
+        <p class="text-xs text-slate-600 mt-1">Need <strong>{lead_service}</strong> in {city['name']}? Connect with vetted local pros.</p>
+        <a href="#quote" class="mt-4 block w-full text-center py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">Get Free Estimate →</a>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>
+"""
+
+
+def main():
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    sitemap_urls = [f"{DOMAIN}/"]
+    hub_links = []
+
+    print(f"Fetching live weather & AQI in batch for {len(CITIES)} global cities...")
+    batch_results = get_batch_weather_and_aqi(CITIES)
+
+    for city, (weather, aqi) in zip(CITIES, batch_results):
+        state_slug = slugify(city["state"])
+        city_slug = slugify(city["name"])
+        rel_path = Path(city["cc"]) / state_slug / city_slug
+        out_dir = OUTPUT_DIR / rel_path
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        canonical = f"{DOMAIN}/{rel_path.as_posix()}/"
+        try:
+            html = render_city_html(city, weather, aqi, canonical)
+            (out_dir / "index.html").write_text(html, encoding="utf-8")
+            sitemap_urls.append(canonical)
+            hub_links.append(
+                f'<a href="/{rel_path.as_posix()}/" class="block p-4 bg-white rounded-xl border border-slate-200 hover:border-sky-400 shadow-sm">'
+                f'<div class="font-bold text-slate-900">{city["name"]}, {city["state"]}</div>'
+                f'<div class="text-xs text-slate-500 mt-0.5">{city["country"]}</div></a>'
+            )
+            print(f"  Built {canonical}")
+        except Exception as exc:
+            print(f"  Skipped {city['name']}: {exc}")
+
+    # Generate sitemap.xml
+    lastmod = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    sitemap_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    for u in sitemap_urls:
+        sitemap_xml += f"  <url><loc>{u}</loc><lastmod>{lastmod}</lastmod><changefreq>hourly</changefreq></url>\n"
+    sitemap_xml += "</urlset>\n"
+    (OUTPUT_DIR / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+
+    # Generate Directory Hub (dist/index.html)
+    hub_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Climi.net — Tier 1 Weather &amp; Home Climate Alerts</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+  <div class="max-w-5xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-extrabold">climi<span class="text-sky-600">.net</span> Directory</h1>
+    <p class="text-sm text-slate-600 mt-1">Pre-rendered, SEO-ready weather &amp; high-ticket local service pages.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-6">
+      {''.join(hub_links)}
+    </div>
+  </div>
+</body>
+</html>
+"""
+    (OUTPUT_DIR / "index.html").write_text(hub_html, encoding="utf-8")
+    print(f"\nDone! Built {len(hub_links)} city pages + sitemap.xml in ./{OUTPUT_DIR}/")
+
+
+if __name__ == "__main__":
+    main()
