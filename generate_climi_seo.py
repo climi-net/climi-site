@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Climi.net — Programmatic SEO Static Site Generator
+Climi — Programmatic SEO Static Site Generator
 --------------------------------------------------
 Fetches live weather & AQI from Open-Meteo (no API key required)
 and generates pre-rendered, Google-indexable HTML pages + sitemap.xml.
@@ -482,10 +482,44 @@ def main():
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
 {get_gtm_body_snippet()}
-  <div class="max-w-5xl mx-auto px-4 py-10">
-    <h1 class="text-3xl font-extrabold">climi<span class="text-sky-600">.net</span> Live Weather &amp; Air Quality</h1>
-    <p class="text-sm text-slate-600 mt-2 max-w-2xl">Get fast, accurate 7-day weather forecasts, live temperatures, rain probabilities, UV index ratings, and local air quality (AQI) alerts for major cities worldwide—updated every hour.</p>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-6">
+  <div class="max-w-5xl mx-auto px-4 py-8 sm:py-10">
+    <!-- Header & Global Search Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold">climi<span class="text-sky-600">.net</span> Live Weather &amp; Air Quality</h1>
+        <p class="text-sm text-slate-600 mt-1 max-w-2xl">Instant local weather, UV index, rain chance, and US AQI for your location or any city worldwide.</p>
+      </div>
+      <div class="relative w-full sm:w-80 shrink-0">
+        <input id="citySearch" type="text" autocomplete="off" placeholder="Search any city worldwide..." class="w-full text-sm bg-white border border-slate-300 rounded-xl pl-4 pr-10 py-2.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-50 max-h-72 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- Live Detected / Searched Location Card -->
+    <section id="liveCard" class="mt-6 bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-6 shadow-md">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span id="liveBadge" class="text-xs font-semibold text-sky-300">Detecting your location...</span>
+        <button id="useGpsBtn" type="button" class="text-xs font-semibold bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full transition cursor-pointer">Use My Location</button>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 id="liveCityName" class="text-2xl sm:text-3xl font-extrabold">Loading weather...</h2>
+          <p id="liveSubtitle" class="text-xs text-slate-300 mt-1">Fetching live temperature, wind, UV index &amp; air quality.</p>
+        </div>
+        <div id="liveTemp" class="text-4xl sm:text-5xl font-extrabold tracking-tight">--</div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">Wind</div><div id="liveWind" class="text-lg font-bold">--</div></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">Humidity</div><div id="liveHumidity" class="text-lg font-bold">--</div></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">Peak UV</div><div id="liveUV" class="text-lg font-bold text-amber-300">--</div></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">US AQI</div><div id="liveAQI" class="text-lg font-bold text-emerald-300">--</div></div>
+      </div>
+    </section>
+
+    <!-- SEO Directory Grid -->
+    <h2 class="text-lg font-bold text-slate-900 mt-10">Popular Global Cities</h2>
+    <p class="text-xs text-slate-500 mt-0.5">Pre-rendered 7-day forecasts updated every hour.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
       {''.join(hub_links)}
     </div>
   </div>
@@ -499,6 +533,128 @@ def main():
       </div>
     </div>
   </footer>
+
+  <script>
+    async function loadWeather(lat, lon, label, cc) {{
+      const badge = document.getElementById('liveBadge');
+      const cityEl = document.getElementById('liveCityName');
+      const subEl = document.getElementById('liveSubtitle');
+      try {{
+        const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${{lat}}&longitude=${{lon}}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=uv_index_max,precipitation_probability_max&timezone=auto`;
+        const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${{lat}}&longitude=${{lon}}&current=us_aqi`;
+        const [wRes, aRes] = await Promise.all([fetch(wUrl), fetch(aUrl)]);
+        const wData = await wRes.json();
+        const aData = aRes.ok ? await aRes.json() : null;
+
+        const cur = wData.current || {{}};
+        const daily = wData.daily || {{}};
+        const tempC = cur.temperature_2m ?? 20;
+        const isUS = String(cc || '').toUpperCase() === 'US';
+        const tempStr = isUS ? `${{Math.round(tempC * 9 / 5 + 32)}}°F` : `${{Math.round(tempC)}}°C`;
+        const windKmh = cur.wind_speed_10m ?? 0;
+        const windStr = isUS ? `${{Math.round(windKmh * 0.621371)}} mph` : `${{Math.round(windKmh)}} km/h`;
+        const uv = Math.round((daily.uv_index_max && daily.uv_index_max[0]) || 0);
+        const rain = Math.round((daily.precipitation_probability_max && daily.precipitation_probability_max[0]) || 0);
+        const aqi = (aData && aData.current && aData.current.us_aqi) ? Math.round(aData.current.us_aqi) : 'N/A';
+
+        cityEl.textContent = label;
+        badge.textContent = 'Live Weather Report';
+        subEl.textContent = `Rain chance today: ${{rain}}% • Updated just now`;
+        document.getElementById('liveTemp').textContent = tempStr;
+        document.getElementById('liveWind').textContent = windStr;
+        document.getElementById('liveHumidity').textContent = `${{cur.relative_humidity_2m ?? '--'}}%`;
+        document.getElementById('liveUV').textContent = uv;
+        document.getElementById('liveAQI').textContent = aqi;
+      }} catch (err) {{
+        badge.textContent = 'Live feed unavailable';
+        subEl.textContent = 'Please search a city above or pick one from the directory below.';
+      }}
+    }}
+
+    async function detectLocationByIP() {{
+      try {{
+        const res = await fetch('https://ipapi.co/json/');
+        const d = await res.json();
+        if (d && d.latitude && d.longitude) {{
+          loadWeather(d.latitude, d.longitude, `${{d.city || 'Your Location'}}, ${{d.country_name || ''}}`.replace(/, $/, ''), d.country_code);
+          return;
+        }}
+      }} catch (e) {{}}
+      loadWeather(40.7128, -74.0060, 'New York, United States', 'US');
+    }}
+
+    function requestGPSLocation() {{
+      const badge = document.getElementById('liveBadge');
+      if (!navigator.geolocation) {{ detectLocationByIP(); return; }}
+      badge.textContent = 'Finding your exact location...';
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {{
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          let label = 'Your Current Location';
+          let cc = '';
+          try {{
+            const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${{lat}}&longitude=${{lon}}&localityLanguage=en`);
+            const geo = await r.json();
+            if (geo && (geo.city || geo.locality)) {{
+              label = `${{geo.city || geo.locality}}, ${{geo.countryName || ''}}`.replace(/, $/, '');
+              cc = geo.countryCode || '';
+            }}
+          }} catch (e) {{}}
+          loadWeather(lat, lon, label, cc);
+        }},
+        () => detectLocationByIP(),
+        {{ timeout: 6000 }}
+      );
+    }}
+
+    document.getElementById('useGpsBtn').addEventListener('click', requestGPSLocation);
+
+    // Global City Search
+    const searchInput = document.getElementById('citySearch');
+    const dropdown = document.getElementById('searchDropdown');
+    let timer = null;
+
+    searchInput.addEventListener('input', (e) => {{
+      const q = e.target.value.trim();
+      clearTimeout(timer);
+      if (q.length < 2) {{ dropdown.classList.add('hidden'); return; }}
+      timer = setTimeout(async () => {{
+        try {{
+          const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${{encodeURIComponent(q)}}&count=6&language=en&format=json`);
+          const data = await res.json();
+          if (!data.results || !data.results.length) {{
+            dropdown.innerHTML = '<div class="px-4 py-3 text-xs text-slate-500">No cities found.</div>';
+          }} else {{
+            dropdown.innerHTML = data.results.map(item =>
+              `<button type="button" data-lat="${{item.latitude}}" data-lon="${{item.longitude}}" data-label="${{item.name}}${{item.admin1 ? ', ' + item.admin1 : ''}}" data-cc="${{item.country_code || ''}}" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 border-b border-slate-100 last:border-b-0 flex items-center justify-between cursor-pointer">
+                <span class="text-sm font-medium text-slate-900">${{item.name}} <span class="text-xs text-slate-500">${{[item.admin1, item.country].filter(Boolean).join(', ')}}</span></span>
+                <span class="text-[10px] font-bold bg-slate-100 px-1.5 py-0.5 rounded">${{item.country_code || ''}}</span>
+              </button>`
+            ).join('');
+          }}
+          dropdown.classList.remove('hidden');
+        }} catch (err) {{
+          dropdown.classList.add('hidden');
+        }}
+      }}, 250);
+    }});
+
+    dropdown.addEventListener('click', (e) => {{
+      const btn = e.target.closest('button[data-lat]');
+      if (!btn) return;
+      dropdown.classList.add('hidden');
+      searchInput.value = '';
+      loadWeather(parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lon), btn.dataset.label, btn.dataset.cc);
+    }});
+
+    document.addEventListener('click', (e) => {{
+      if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.add('hidden');
+    }});
+
+    // Auto-detect on page load (IP first for zero popup friction, GPS button for exact pin)
+    detectLocationByIP();
+  </script>
 </body>
 </html>
 """
