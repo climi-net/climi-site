@@ -133,67 +133,38 @@ def get_gtm_body_snippet() -> str:
   <!-- End Google Tag Manager (noscript) -->"""
 
 
-def render_city_html(city: dict, weather: dict, aqi: int, canonical_url: str) -> str:
-    """Render a fully pre-rendered, SEO-optimized HTML page for a single city."""
-    cur = weather["current"]
-    daily = weather["daily"]
-    temp_c = cur["temperature_2m"]
-    temp_f = c_to_f(temp_c)
-    humidity = cur["relative_humidity_2m"]
-    wind_kmh = cur["wind_speed_10m"]
-    rain_today = daily["precipitation_probability_max"][0] or 0
-    uv_max = round(daily["uv_index_max"][0] or 0)
-    updated_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-
-    use_f = city["cc"] == "us"
-    temp_display = f"{temp_f}°F" if use_f else f"{round(temp_c)}°C"
-    wind_display = f"{round(wind_kmh * 0.621371)} mph" if use_f else f"{round(wind_kmh)} km/h"
-
-    # Weather-triggered high-ticket lead gen headline
-    if aqi > 100:
-        lead_title = f"Air Purifier & HVAC Pros in {city['name']}"
-        lead_service = "Whole-Home Air Purification"
-    elif temp_c <= 5:
-        lead_title = f"Heating & Pipe Insulation Pros in {city['name']}"
-        lead_service = "Heating & Pipe Insulation"
-    elif rain_today >= 50:
-        lead_title = f"Roofing & Leak Inspection in {city['name']}"
-        lead_service = "Roof Inspection & Leak Repair"
-    else:
-        lead_title = f"HVAC & AC Repair Pros in {city['name']}"
-        lead_service = "HVAC & AC Repair"
-
-    # 7-day table rows baked into HTML for Googlebot
-    rows_html = ""
-    for i, date_str in enumerate(daily["time"][:7]):
-        hi = f"{c_to_f(daily['temperature_2m_max'][i])}°F" if use_f else f"{round(daily['temperature_2m_max'][i])}°C"
-        lo = f"{c_to_f(daily['temperature_2m_min'][i])}°F" if use_f else f"{round(daily['temperature_2m_min'][i])}°C"
-        rain = daily["precipitation_probability_max"][i] or 0
-        rows_html += (
-            f"<tr>"
-            f"<td class='py-2.5 px-4 font-semibold'>{date_str}</td>"
-            f"<td class='py-2.5 px-4 text-sky-700'>{rain}%</td>"
-            f"<td class='py-2.5 px-4 font-medium'>{hi} / {lo}</td>"
-            f"</tr>\n"
-        )
-
-    title = f"{city['name']}, {city['state']} Weather Today ({temp_display}) & Home Alerts | Climi.net"
-    desc = (
-        f"Live weather in {city['name']}, {city['state']}: {temp_display}, {humidity}% humidity, "
-        f"rain risk {rain_today}%, AQI {aqi}. Get local {lead_service.lower()} alerts and 7-day forecast."
-    )
-
+def render_static_page(title: str, desc: str, slug: str, heading: str, body_html: str) -> str:
+    """Render a clean, AdSense-ready trust page (About, Privacy Policy, Contact)."""
+    canonical = f"{DOMAIN}/{slug}/"
+    schema_data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebPage",
+                "name": title,
+                "url": canonical,
+                "description": desc,
+                "isPartOf": {"@type": "WebSite", "name": "Climi.net", "url": f"{DOMAIN}/"},
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{DOMAIN}/"},
+                    {"@type": "ListItem", "position": 2, "name": heading, "item": canonical},
+                ],
+            },
+        ],
+    }
+    schema_json = json.dumps(schema_data, ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title}</title>
+  <title>{title} | Climi.net</title>
   <meta name="description" content="{desc}">
-  <link rel="canonical" href="{canonical_url}">
-  <meta property="og:title" content="{title}">
-  <meta property="og:description" content="{desc}">
-  <meta property="og:url" content="{canonical_url}">
+  <link rel="canonical" href="{canonical}">
+  <script type="application/ld+json">{schema_json}</script>
 {get_gtm_head_snippet()}
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -245,6 +216,16 @@ def render_city_html(city: dict, weather: dict, aqi: int, canonical_url: str) ->
       </div>
     </aside>
   </main>
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div><span class="font-bold text-slate-800">climi.net</span> — Live Weather &amp; Air Quality Forecasts.</div>
+      <div class="flex items-center gap-4">
+        <a href="/about/" class="hover:text-slate-900">About</a>
+        <a href="/privacy-policy/" class="hover:text-slate-900">Privacy Policy</a>
+        <a href="/contact/" class="hover:text-slate-900">Contact</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
 """
@@ -279,8 +260,47 @@ def main():
         except Exception as exc:
             print(f"  Skipped {city['name']}: {exc}")
 
-    # Generate sitemap.xml
+    # Generate AdSense-ready Trust Pages (/about/, /privacy-policy/, /contact/)
     lastmod = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    trust_pages = [
+        (
+            "about",
+            "About Us",
+            "Learn how Climi.net delivers fast, hourly-updated weather forecasts, UV index ratings, and air quality data.",
+            "About Climi.net",
+            "<p><strong>Climi.net</strong> is a fast, lightweight global weather and air quality directory built for quick daily planning.</p>"
+            "<p>Our forecasts are powered by live meteorological and environmental data from Open-Meteo and updated automatically every hour across major cities in the United States, United Kingdom, Canada, Australia, Europe, and Asia.</p>"
+            "<p>Whether you are checking rain risk before a commute, monitoring the UV index, or tracking local US Air Quality Index (AQI) levels, Climi.net gives you clear answers with zero clutter.</p>",
+        ),
+        (
+            "privacy-policy",
+            "Privacy Policy",
+            "Privacy Policy for Climi.net covering analytics, cookies, and third-party advertising.",
+            "Privacy Policy",
+            f"<p><em>Last updated: {lastmod}</em></p>"
+            "<p>At Climi.net, we respect your privacy. We do not require account registration or collect sensitive personal information to view weather forecasts.</p>"
+            "<h2 class='text-base font-bold text-slate-900 pt-2'>Analytics &amp; Cookies</h2>"
+            "<p>We use Google Tag Manager and Google Analytics to understand overall site traffic and improve page speed and forecast coverage. These tools may use cookies or anonymous identifiers.</p>"
+            "<h2 class='text-base font-bold text-slate-900 pt-2'>Advertising</h2>"
+            "<p>Third-party ad partners (such as Google AdSense) may serve ads based on your prior visits to this or other websites. You can opt out of personalized advertising by visiting Google's Ads Settings.</p>",
+        ),
+        (
+            "contact",
+            "Contact Us",
+            "Contact the Climi.net team for feedback, city requests, or partnerships.",
+            "Contact Climi.net",
+            "<p>Have a suggestion, spotted a data issue, or want your city added to the Climi.net directory? We would love to hear from you.</p>"
+            "<p class='p-4 rounded-xl bg-slate-50 border border-slate-200'><strong>Email:</strong> <a href='mailto:hello@climi.net' class='text-sky-700 font-semibold hover:underline'>hello@climi.net</a></p>"
+            "<p class='text-xs text-slate-500'>We typically respond within 1–2 business days.</p>",
+        ),
+    ]
+    for slug, title, desc, heading, body_html in trust_pages:
+        p_dir = OUTPUT_DIR / slug
+        p_dir.mkdir(parents=True, exist_ok=True)
+        (p_dir / "index.html").write_text(render_static_page(title, desc, slug, heading, body_html), encoding="utf-8")
+        sitemap_urls.append(f"{DOMAIN}/{slug}/")
+
+    # Generate sitemap.xml
     sitemap_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u in sitemap_urls:
         sitemap_xml += f"  <url><loc>{u}</loc><lastmod>{lastmod}</lastmod><changefreq>hourly</changefreq></url>\n"
@@ -288,6 +308,26 @@ def main():
     (OUTPUT_DIR / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
     # Generate Directory Hub (dist/index.html)
+    hub_schema = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "WebSite",
+                    "name": "Climi.net",
+                    "url": f"{DOMAIN}/",
+                    "description": "Live local weather, 7-day forecasts, rain chances, UV index, and US air quality (AQI) for major cities worldwide.",
+                },
+                {
+                    "@type": "Organization",
+                    "name": "Climi.net",
+                    "url": f"{DOMAIN}/",
+                    "email": "hello@climi.net",
+                },
+            ],
+        },
+        ensure_ascii=False,
+    )
     hub_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -296,6 +336,7 @@ def main():
   <title>Climi.net — Live Weather Forecasts, Air Quality (AQI) &amp; UV Index</title>
   <meta name="description" content="Check live local weather, 7-day forecasts, rain chances, UV index, and US air quality (AQI) for major cities across the US, UK, Canada, Australia, and worldwide.">
   <link rel="canonical" href="{DOMAIN}/">
+  <script type="application/ld+json">{hub_schema}</script>
 {get_gtm_head_snippet()}
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -308,12 +349,18 @@ def main():
       {''.join(hub_links)}
     </div>
   </div>
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div><span class="font-bold text-slate-800">climi.net</span> — Live Weather &amp; Air Quality Forecasts.</div>
+      <div class="flex items-center gap-4">
+        <a href="/about/" class="hover:text-slate-900">About</a>
+        <a href="/privacy-policy/" class="hover:text-slate-900">Privacy Policy</a>
+        <a href="/contact/" class="hover:text-slate-900">Contact</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
 """
     (OUTPUT_DIR / "index.html").write_text(hub_html, encoding="utf-8")
-    print(f"\nDone! Built {len(hub_links)} city pages + sitemap.xml in ./{OUTPUT_DIR}/")
-
-
-if __name__ == "__main__":
-    main()
+    print(f"\nDone! Built {len(hub_links)} city pages + 3 trust pages + sitemap.xml in ./{OUTPUT_DIR}/")
