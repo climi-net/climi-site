@@ -5,6 +5,7 @@ Complete static-site generator for climi.net.
 Generates:
   - dist/index.html (Live auto-location + global search + 31-city directory hub)
   - dist/{country}/{state}/{city}/index.html (31 pre-rendered SEO city pages)
+  - dist/widget/{country}/{state}/{city}/index.html (31 embeddable weather widgets)
   - dist/about/index.html
   - dist/privacy-policy/index.html
   - dist/contact/index.html
@@ -121,7 +122,7 @@ def get_gtm_body_snippet() -> str:
 
 
 def get_inline_css() -> str:
-    """Tiny, zero-request inline CSS replacing the 124KB Tailwind Play CDN script."""
+    """Tiny, zero-request inline CSS with WCAG AA accessible contrast."""
     return """  <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -131,17 +132,18 @@ def get_inline_css() -> str:
     .sticky{position:sticky}.top-0{top:0}.z-40{z-index:40}.z-30{z-index:30}
     .relative{position:relative}.absolute{position:absolute}.left-0{left:0}.right-0{right:0}
     .block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}
+    .inline-block{display:inline-block}
     .flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}
     .items-center{align-items:center}.justify-between{justify-content:space-between}
     .shrink-0{flex-shrink:0}.min-w-0{min-width:0}
     .w-full{width:100%}.w-8{width:2rem}.h-8{height:2rem}.w-6{width:1.5rem}.h-6{height:1.5rem}.h-16{height:4rem}
-    .max-w-5xl{max-width:64rem}.max-w-3xl{max-width:48rem}.max-w-2xl{max-width:42rem}.max-h-72{max-height:18rem}
+    .max-w-5xl{max-width:64rem}.max-w-3xl{max-width:48rem}.max-w-2xl{max-width:42rem}.max-w-xl{max-width:36rem}.max-h-72{max-height:18rem}
     .mx-auto{margin-left:auto;margin-right:auto}
     .mt-0\\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-10{margin-top:2.5rem}.mt-14{margin-top:3.5rem}
     .mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}
     .p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}
     .px-2\\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}
-    .py-0\\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2\\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}
+    .py-0\\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}
     .gap-1\\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}
     .space-y-1\\.5>*+*{margin-top:.375rem}.space-y-2>*+*{margin-top:.5rem}.space-y-3>*+*{margin-top:.75rem}.space-y-4>*+*{margin-top:1rem}.space-y-6>*+*{margin-top:1.5rem}
     .grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -150,13 +152,13 @@ def get_inline_css() -> str:
     .border-slate-100{border-color:#f1f5f9}.border-slate-200{border-color:#e2e8f0}.border-slate-300{border-color:#cbd5e1}
     .last\\:border-b-0:last-child{border-bottom:0}
     .bg-white{background:#fff}.bg-white\\/95{background:rgba(255,255,255,.95)}.bg-white\\/10{background:rgba(255,255,255,.1)}
-    .bg-slate-50{background:#f8fafc}.bg-sky-600{background:#0284c7}
+    .bg-slate-50{background:#f8fafc}.bg-sky-600{background:#0369a1}
     .bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-from),var(--tw-to))}
     .from-sky-500{--tw-from:#0ea5e9}.to-indigo-600{--tw-to:#4f46e5}
     .from-slate-900{--tw-from:#0f172a}.to-sky-950{--tw-to:#082f49}
     .backdrop-blur{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-    .text-white{color:#fff}.text-slate-900{color:#0f172a}.text-slate-800{color:#1e293b}.text-slate-600{color:#475569}.text-slate-500{color:#64748b}.text-slate-400{color:#94a3b8}.text-slate-300{color:#cbd5e1}
-    .text-sky-300{color:#7dd3fc}.text-sky-600{color:#0284c7}.text-sky-700{color:#0369a1}.text-rose-600{color:#e11d48}
+    .text-white{color:#fff}.text-slate-900{color:#0f172a}.text-slate-800{color:#1e293b}.text-slate-600{color:#475569}.text-slate-500{color:#64748b}.text-slate-400{color:#64748b}.text-slate-300{color:#cbd5e1}
+    .text-sky-300{color:#7dd3fc}.text-sky-600{color:#0369a1}.text-sky-700{color:#0369a1}.text-rose-600{color:#e11d48}
     .text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-base{font-size:1rem;line-height:1.5rem}
     .text-lg{font-size:1.125rem;line-height:1.75rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}
     .font-normal{font-weight:400}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}.font-extrabold{font-weight:800}
@@ -166,13 +168,13 @@ def get_inline_css() -> str:
     .shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
     .transition{transition:all .15s ease}.cursor-pointer{cursor:pointer}.scroll-mt-20{scroll-margin-top:5rem}
     .divide-y>*+*{border-top:1px solid #f1f5f9}.min-w-\\[320px\\]{min-width:320px}
-    .hover\\:text-sky-600:hover{color:#0284c7}.hover\\:text-slate-900:hover{color:#0f172a}.hover\\:underline:hover{text-decoration:underline}
-    .hover\\:bg-slate-50:hover{background:#f8fafc}.hover\\:bg-slate-100:hover{background:#f1f5f9}.hover\\:bg-sky-50:hover{background:#f0f9ff}.hover\\:bg-sky-700:hover{background:#0369a1}.hover\\:bg-white\\/20:hover{background:rgba(255,255,255,.2)}
+    .hover\\:text-sky-600:hover{color:#0369a1}.hover\\:text-slate-900:hover{color:#0f172a}.hover\\:underline:hover{text-decoration:underline}
+    .hover\\:bg-slate-50:hover{background:#f8fafc}.hover\\:bg-slate-100:hover{background:#f1f5f9}.hover\\:bg-sky-50:hover{background:#f0f9ff}.hover\\:bg-sky-700:hover{background:#075985}.hover\\:bg-white\\/20:hover{background:rgba(255,255,255,.2)}
     .hover\\:border-sky-400:hover{border-color:#38bdf8}.hover\\:shadow-sm:hover{box-shadow:0 1px 3px 0 rgba(0,0,0,.08)}
     .focus\\:outline-none:focus{outline:none}.focus\\:ring-2:focus{box-shadow:0 0 0 2px #0ea5e9}
     table{border-collapse:collapse;width:100%}
     @media(min-width:640px){
-      .sm\\:flex{display:flex}.sm\\:hidden{display:none}.sm\\:flex-row{flex-direction:row}.sm\\:items-end{align-items:flex-end}
+      .sm\\:flex{display:flex}.sm\\:hidden{display:none}.sm\\:flex-row{flex-direction:row}.sm\\:items-end{align-items:flex-end}.sm\\:items-center{align-items:center}
       .sm\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
       .sm\\:p-6{padding:1.5rem}.sm\\:p-8{padding:2rem}.sm\\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}.sm\\:py-12{padding-top:3rem;padding-bottom:3rem}
       .sm\\:gap-4{gap:1rem}.sm\\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\\:text-5xl{font-size:3rem;line-height:1}
@@ -219,7 +221,7 @@ def get_header_html(active_page: str = "") -> str:
 
 
 def get_footer_html() -> str:
-    """Return a clean, responsive 3-column footer shared across all pages."""
+    """Return a clean, responsive 3-column footer with accessible touch targets."""
     year = datetime.now(timezone.utc).year
     return f"""  <footer class="border-t border-slate-200 bg-white mt-14">
     <div class="max-w-5xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
@@ -230,20 +232,20 @@ def get_footer_html() -> str:
       <div>
         <h3 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider">Popular Cities</h3>
         <ul class="space-y-1.5 text-xs text-slate-600">
-          <li><a href="/us/texas/austin/" class="hover:text-sky-600">Austin, TX</a></li>
-          <li><a href="/us/new-york/new-york/" class="hover:text-sky-600">New York, NY</a></li>
-          <li><a href="/uk/england/london/" class="hover:text-sky-600">London, UK</a></li>
-          <li><a href="/ca/ontario/toronto/" class="hover:text-sky-600">Toronto, CA</a></li>
-          <li><a href="/au/new-south-wales/sydney/" class="hover:text-sky-600">Sydney, AU</a></li>
+          <li><a href="/us/texas/austin/" class="inline-block py-1 hover:text-sky-600">Austin, TX</a></li>
+          <li><a href="/us/new-york/new-york/" class="inline-block py-1 hover:text-sky-600">New York, NY</a></li>
+          <li><a href="/uk/england/london/" class="inline-block py-1 hover:text-sky-600">London, UK</a></li>
+          <li><a href="/ca/ontario/toronto/" class="inline-block py-1 hover:text-sky-600">Toronto, CA</a></li>
+          <li><a href="/au/new-south-wales/sydney/" class="inline-block py-1 hover:text-sky-600">Sydney, AU</a></li>
         </ul>
       </div>
       <div>
         <h3 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider">Company &amp; Legal</h3>
         <ul class="space-y-1.5 text-xs text-slate-600">
-          <li><a href="/about/" class="hover:text-sky-600">About Us</a></li>
-          <li><a href="/contact/" class="hover:text-sky-600">Contact</a></li>
-          <li><a href="/privacy-policy/" class="hover:text-sky-600">Privacy Policy</a></li>
-          <li><a href="/sitemap.xml" class="hover:text-sky-600">Sitemap</a></li>
+          <li><a href="/about/" class="inline-block py-1 hover:text-sky-600">About Us</a></li>
+          <li><a href="/contact/" class="inline-block py-1 hover:text-sky-600">Contact</a></li>
+          <li><a href="/privacy-policy/" class="inline-block py-1 hover:text-sky-600">Privacy Policy</a></li>
+          <li><a href="/sitemap.xml" class="inline-block py-1 hover:text-sky-600">Sitemap</a></li>
         </ul>
       </div>
     </div>
@@ -630,7 +632,7 @@ def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
 <body class="bg-slate-50 text-slate-900 font-sans antialiased overflow-x-hidden">
 {get_gtm_body_snippet()}
 {get_header_html('home')}
-  <div class="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10">
     <!-- Hero & Global Search Bar -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
@@ -686,7 +688,7 @@ def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
       </div>
       <a href="/us/texas/austin/" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shrink-0 text-center">Preview Widget</a>
     </section>
-  </div>
+  </main>
 {get_footer_html()}
   <script>
     const liveBadge = document.getElementById('liveBadge');
