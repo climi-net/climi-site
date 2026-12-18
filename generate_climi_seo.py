@@ -677,6 +677,15 @@ def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
         {cards_html}
       </div>
     </section>
+
+    <!-- Free Embeddable Widget Promo -->
+    <section class="mt-10 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="font-bold text-lg text-slate-900">Free Embeddable Weather Widget</h2>
+        <p class="text-xs text-slate-600 mt-1 max-w-xl">Own a blog, hotel, or local site? Pick any city above to copy a lightweight, hourly updated weather widget for free.</p>
+      </div>
+      <a href="/us/texas/austin/" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shrink-0 text-center">Preview Widget</a>
+    </section>
   </div>
 {get_footer_html()}
   <script>
@@ -831,6 +840,8 @@ def main() -> None:
     sitemap_urls: List[str] = [f"{SITE_URL}/"]
 
     # 1. Homepage
+    write_file(os.path.join(OUT_DIR, "index.html"), render_homepage(enriched))
+
     # 2. City pages + Embeddable widgets
     for item in enriched:
         city = item["city"]
