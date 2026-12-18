@@ -23,6 +23,7 @@ from pathlib import Path
 
 DOMAIN = "https://climi.net"
 OUTPUT_DIR = Path("dist")
+GTM_CONTAINER_ID = "GTM-57VLHPRJ"
 
 # Expanded Tier 1 & Global city hubs (easily scale to 500+ via cities.json)
 CITIES = [
@@ -109,6 +110,29 @@ def c_to_f(c: float) -> int:
     return round((c * 9) / 5 + 32)
 
 
+def get_gtm_head_snippet() -> str:
+    """Return the Google Tag Manager <head> snippet."""
+    if not GTM_CONTAINER_ID:
+        return ""
+    return f"""  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':
+  new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  }})(window,document,'script','dataLayer','{GTM_CONTAINER_ID}');</script>
+  <!-- End Google Tag Manager -->"""
+
+
+def get_gtm_body_snippet() -> str:
+    """Return the Google Tag Manager <body> <noscript> fallback snippet."""
+    if not GTM_CONTAINER_ID:
+        return ""
+    return f"""  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_CONTAINER_ID}"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->"""
+
+
 def render_city_html(city: dict, weather: dict, aqi: int, canonical_url: str) -> str:
     """Render a fully pre-rendered, SEO-optimized HTML page for a single city."""
     cur = weather["current"]
@@ -170,9 +194,11 @@ def render_city_html(city: dict, weather: dict, aqi: int, canonical_url: str) ->
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
   <meta property="og:url" content="{canonical_url}">
+{get_gtm_head_snippet()}
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
+{get_gtm_body_snippet()}
   <header class="bg-white border-b border-slate-200">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
       <a href="/" class="font-extrabold text-xl tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></a>
@@ -270,9 +296,11 @@ def main():
   <title>Climi.net — Live Weather Forecasts, Air Quality (AQI) &amp; UV Index</title>
   <meta name="description" content="Check live local weather, 7-day forecasts, rain chances, UV index, and US air quality (AQI) for major cities across the US, UK, Canada, Australia, and worldwide.">
   <link rel="canonical" href="{DOMAIN}/">
+{get_gtm_head_snippet()}
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
+{get_gtm_body_snippet()}
   <div class="max-w-5xl mx-auto px-4 py-10">
     <h1 class="text-3xl font-extrabold">climi<span class="text-sky-600">.net</span> Live Weather &amp; Air Quality</h1>
     <p class="text-sm text-slate-600 mt-2 max-w-2xl">Get fast, accurate 7-day weather forecasts, live temperatures, rain probabilities, UV index ratings, and local air quality (AQI) alerts for major cities worldwide—updated every hour.</p>
