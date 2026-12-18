@@ -741,15 +741,35 @@ def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
     }}
 
     async function detectByIP() {{
-      try {{
-        const res = await fetch('https://ipapi.co/json/');
-        const data = await res.json();
-        if (data && data.latitude && data.longitude) {{
-          const label = [data.city, data.country_name].filter(Boolean).join(', ') || 'Your Location';
-          loadLiveWeather(data.latitude, data.longitude, label, 'Detected near you');
-          return;
+      const providers = [
+        {{
+          url: 'https://ipwho.is/',
+          parse: (d) => (d && d.success !== false && d.latitude && d.longitude)
+            ? {{ lat: d.latitude, lon: d.longitude, label: [d.city, d.country].filter(Boolean).join(', ') }}
+            : null
+        }},
+        {{
+          url: 'https://ipapi.co/json/',
+          parse: (d) => (d && d.latitude && d.longitude)
+            ? {{ lat: d.latitude, lon: d.longitude, label: [d.city, d.country_name].filter(Boolean).join(', ') }}
+            : null
         }}
-      }} catch (e) {{}}
+      ];
+      for (const p of providers) {{
+        try {{
+          const controller = new AbortController();
+          const t = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch(p.url, {{ signal: controller.signal }});
+          clearTimeout(t);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const parsed = p.parse(data);
+          if (parsed) {{
+            loadLiveWeather(parsed.lat, parsed.lon, parsed.label || 'Your Location', 'Detected near you');
+            return;
+          }}
+        }} catch (e) {{}}
+      }}
       loadLiveWeather(40.7128, -74.0060, 'New York, United States', 'Default city');
     }}
 
