@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Climi.net — Programmatic SEO Static Site Generator
+Climi — Programmatic SEO Static Site Generator
 --------------------------------------------------
 Fetches live weather & AQI from Open-Meteo (no API key required)
 and generates pre-rendered, Google-indexable HTML pages + sitemap.xml.
@@ -496,3 +496,7 @@ def main():
 """
     (OUTPUT_DIR / "index.html").write_text(hub_html, encoding="utf-8")
     print(f"\nDone! Built {len(hub_links)} city pages + 3 trust pages + sitemap.xml in ./{OUTPUT_DIR}/")
+
+
+if __name__ == "__main__":
+    main()
