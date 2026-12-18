@@ -177,6 +177,138 @@ def render_static_page(title: str, desc: str, slug: str, heading: str, body_html
     </div>
   </header>
 
+  <main class="max-w-3xl mx-auto px-4 py-10">
+    <nav class="text-xs text-slate-500 mb-4">
+      <a href="/" class="hover:text-sky-600">Home</a> / <strong class="text-slate-800">{heading}</strong>
+    </nav>
+    <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4 text-sm text-slate-700 leading-relaxed">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">{heading}</h1>
+      {body_html}
+    </article>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div><span class="font-bold text-slate-800">climi.net</span> — Live Weather &amp; Air Quality Forecasts.</div>
+      <div class="flex items-center gap-4">
+        <a href="/about/" class="hover:text-slate-900">About</a>
+        <a href="/privacy-policy/" class="hover:text-slate-900">Privacy Policy</a>
+        <a href="/contact/" class="hover:text-slate-900">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+"""
+
+
+def render_city_html(city: dict, weather: dict, aqi: int, canonical: str) -> str:
+    """Render a single pre-rendered city SEO page with BreadcrumbList & FAQPage JSON-LD."""
+    cur = weather.get("current", {})
+    daily = weather.get("daily", {})
+
+    temp_c = float(cur.get("temperature_2m", 20))
+    humidity = int(cur.get("relative_humidity_2m", 50))
+    wind_kmh = float(cur.get("wind_speed_10m", 10))
+    uv_max = round(float((daily.get("uv_index_max") or [0])[0] or 0))
+    updated_str = datetime.now(timezone.utc).strftime("%b %d, %Y %H:%M UTC")
+
+    if city["cc"] == "us":
+        temp_display = f"{c_to_f(temp_c)}°F"
+        wind_display = f"{round(wind_kmh * 0.621371)} mph"
+    else:
+        temp_display = f"{round(temp_c)}°C"
+        wind_display = f"{round(wind_kmh)} km/h"
+
+    dates = daily.get("time") or []
+    highs = daily.get("temperature_2m_max") or []
+    lows = daily.get("temperature_2m_min") or []
+    rains = daily.get("precipitation_probability_max") or []
+    rain_today = int(rains[0] or 0) if rains else 0
+
+    rows_html = ""
+    for i, d_str in enumerate(dates[:7]):
+        hi = float(highs[i]) if i < len(highs) else temp_c
+        lo = float(lows[i]) if i < len(lows) else temp_c - 5
+        rp = int(rains[i] or 0) if i < len(rains) else 0
+        hi_lo = f"{c_to_f(hi)}°F / {c_to_f(lo)}°F" if city["cc"] == "us" else f"{round(hi)}°C / {round(lo)}°C"
+        rows_html += (
+            f"<tr>"
+            f"<td class='py-2.5 px-4 font-medium text-slate-900'>{d_str}</td>"
+            f"<td class='py-2.5 px-4 text-sky-700 font-medium'>{rp}%</td>"
+            f"<td class='py-2.5 px-4 font-semibold'>{hi_lo}</td>"
+            f"</tr>"
+        )
+
+    if aqi > 100:
+        lead_title = f"Air Purifier & HVAC Pros in {city['name']}"
+        lead_service = "Whole-Home Air Purification"
+    elif temp_c <= 5:
+        lead_title = f"Heating & Insulation Pros in {city['name']}"
+        lead_service = "Heating & Pipe Insulation"
+    elif rain_today >= 50:
+        lead_title = f"Roofing & Leak Repair in {city['name']}"
+        lead_service = "Roof Inspection & Leak Repair"
+    else:
+        lead_title = f"HVAC & AC Repair in {city['name']}"
+        lead_service = "HVAC & AC Repair"
+
+    schema_data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{DOMAIN}/"},
+                    {"@type": "ListItem", "position": 2, "name": city["name"], "item": canonical},
+                ],
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": f"What is the weather in {city['name']}, {city['state']} right now?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": f"Currently {temp_display} in {city['name']} with {humidity}% humidity, wind at {wind_display}, and a peak UV index of {uv_max}.",
+                        },
+                    },
+                    {
+                        "@type": "Question",
+                        "name": f"How is the air quality in {city['name']} today?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": f"The current US Air Quality Index (AQI) in {city['name']} is {aqi}.",
+                        },
+                    },
+                ],
+            },
+        ],
+    }
+    schema_json = json.dumps(schema_data, ensure_ascii=False)
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{city['name']}, {city['state']} Weather, 7-Day Forecast &amp; AQI | Climi.net</title>
+  <meta name="description" content="Live weather in {city['name']}, {city['state']} ({temp_display}). Check the 7-day forecast, rain chance ({rain_today}%), UV index ({uv_max}), and US AQI ({aqi}).">
+  <link rel="canonical" href="{canonical}">
+  <script type="application/ld+json">{schema_json}</script>
+{get_gtm_head_snippet()}
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+{get_gtm_body_snippet()}
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="/" class="font-extrabold text-xl tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></a>
+      <a href="/" class="text-xs font-semibold text-sky-700 hover:underline">All Cities →</a>
+    </div>
+  </header>
+
   <main class="max-w-5xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     <div class="lg:col-span-8 space-y-6">
       <nav class="text-xs text-slate-500">
