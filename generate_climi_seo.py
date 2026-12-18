@@ -267,13 +267,15 @@ def main():
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Climi.net — Tier 1 Weather &amp; Home Climate Alerts</title>
+  <title>Climi.net — Live Weather Forecasts, Air Quality (AQI) &amp; UV Index</title>
+  <meta name="description" content="Check live local weather, 7-day forecasts, rain chances, UV index, and US air quality (AQI) for major cities across the US, UK, Canada, Australia, and worldwide.">
+  <link rel="canonical" href="{DOMAIN}/">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
   <div class="max-w-5xl mx-auto px-4 py-10">
-    <h1 class="text-3xl font-extrabold">climi<span class="text-sky-600">.net</span> Directory</h1>
-    <p class="text-sm text-slate-600 mt-1">Pre-rendered, SEO-ready weather &amp; high-ticket local service pages.</p>
+    <h1 class="text-3xl font-extrabold">climi<span class="text-sky-600">.net</span> Live Weather &amp; Air Quality</h1>
+    <p class="text-sm text-slate-600 mt-2 max-w-2xl">Get fast, accurate 7-day weather forecasts, live temperatures, rain probabilities, UV index ratings, and local air quality (AQI) alerts for major cities worldwide—updated every hour.</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-6">
       {''.join(hub_links)}
     </div>
