@@ -1,12 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Orlando, Florida Weather, 7-Day Forecast &amp; AQI | Climi.net</title>
-  <meta name="description" content="Live weather in Orlando, Florida (50°F). Check the 7-day forecast, rain chance (11%), UV index (2), and US AQI (44).">
-  <link rel="canonical" href="https://climi.net/us/florida/orlando/">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://climi.net/"}, {"@type": "ListItem", "position": 2, "name": "Orlando", "item": "https://climi.net/us/florida/orlando/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the weather in Orlando, Florida right now?", "acceptedAnswer": {"@type": "Answer", "text": "Currently 50°F in Orlando with 82% humidity, wind at 6 mph, and a peak UV index of 2."}}, {"@type": "Question", "name": "How is the air quality in Orlando today?", "acceptedAnswer": {"@type": "Answer", "text": "The current US Air Quality Index (AQI) in Orlando is 44."}}]}]}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orlando, Florida Weather, UV Index &amp; Air Quality | climi.net</title>
+  <meta name="description" content="Live weather in Orlando, Florida: 10°C (Clear Sky), UV index 2.3, rain chance 11%, US AQI 44, and 7-day forecast." />
+  <link rel="canonical" href="https://climi.net/us/florida/orlando/" />
+  <script type="application/ld+json">[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://climi.net/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Orlando, Florida",
+        "item": "https://climi.net/us/florida/orlando/"
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is the weather in Orlando right now?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is currently 10\u00b0C (Clear Sky) in Orlando, Florida with humidity at 82% and wind speed of 9 km/h."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the air quality index (AQI) in Orlando today?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The current US Air Quality Index (AQI) in Orlando is 44."
+        }
+      }
+    ]
+  }
+]</script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -16,7 +57,7 @@
   <!-- End Google Tag Manager -->
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+<body class="bg-slate-50 text-slate-900 font-sans antialiased overflow-x-hidden">
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-57VLHPRJ"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -27,90 +68,102 @@
         <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">C</span>
         <span class="font-extrabold text-xl tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></span>
       </a>
-      <nav aria-label="Main navigation" class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm">
+      <nav aria-label="Main navigation" class="hidden sm:flex items-center gap-6 text-sm">
         <a href="/" class="text-slate-600 hover:text-slate-900 font-medium transition">Home</a>
         <a href="/#cities" class="text-sky-600 font-semibold">Cities</a>
         <a href="/about/" class="text-slate-600 hover:text-slate-900 font-medium transition">About</a>
         <a href="/contact/" class="text-slate-600 hover:text-slate-900 font-medium transition">Contact</a>
       </nav>
+      <button type="button" aria-label="Toggle menu" aria-expanded="false" onclick="const m=document.getElementById('mobileMenu');const open=m.classList.toggle('hidden');this.setAttribute('aria-expanded',String(!open));" class="sm:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
     </div>
+    <nav id="mobileMenu" aria-label="Mobile navigation" class="hidden sm:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-2 text-sm shadow-sm">
+      <a href="/" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">Home</a>
+      <a href="/#cities" class="block py-1.5 text-sky-600 font-semibold">Cities</a>
+      <a href="/about/" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">About</a>
+      <a href="/contact/" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">Contact</a>
+    </nav>
   </header>
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
+      <a href="/" class="hover:text-sky-600">Home</a>
+      <span>/</span>
+      <span class="text-slate-800 font-medium">Orlando, Florida</span>
+    </nav>
 
-  <main class="max-w-5xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <div class="lg:col-span-8 space-y-6">
-      <nav class="text-xs text-slate-500">
-        <a href="/" class="hover:text-sky-600">Home</a> / US / Florida / <strong class="text-slate-800">Orlando</strong>
-      </nav>
-
-      <section class="bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-6 shadow-md">
-        <p class="text-xs text-sky-300 font-semibold mb-2">Updated: Dec 18, 2026 11:59 UTC</p>
-        <h1 class="text-2xl sm:text-3xl font-extrabold">Orlando, Florida Weather &amp; Activity Forecast</h1>
-        <p class="text-slate-300 text-sm mt-2">Pre-rendered live forecast for Orlando, United States.</p>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5">
-          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">Temp</div><div class="text-xl font-bold">50°F</div></div>
-          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">Wind</div><div class="text-xl font-bold">6 mph</div></div>
-          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">Humidity</div><div class="text-xl font-bold">82%</div></div>
-          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">UV Index</div><div class="text-xl font-bold text-amber-300">2</div></div>
-          <div class="bg-white/10 rounded-xl p-3"><div class="text-[11px] text-slate-300">US AQI</div><div class="text-xl font-bold text-emerald-300">44</div></div>
+    <section class="bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-5 sm:p-8 shadow-md">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-semibold text-sky-300">Updated 2026-12-18 12:14 UTC</span>
+        <span class="text-xs bg-white/10 px-2.5 py-0.5 rounded-full">United States</span>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold">Orlando, Florida Weather</h1>
+          <p class="text-sm text-slate-300 mt-1">Clear Sky &bull; Feels like 8°C</p>
         </div>
-      </section>
+        <div class="text-4xl sm:text-5xl font-extrabold tracking-tight">10°C</div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 text-xs">
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">Humidity</div><div class="font-bold text-base mt-0.5">82%</div></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">Wind</div><div class="font-bold text-base mt-0.5">9 km/h</div></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">UV Index</div><div class="font-bold text-base mt-0.5">2.3</div></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">US AQI</div><div class="font-bold text-base mt-0.5">44</div></div>
+      </div>
+    </section>
 
-      <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-        <div class="p-4 border-b border-slate-100"><h2 class="font-bold text-lg">7-Day Forecast in Orlando</h2></div>
-        <table class="w-full text-sm text-left">
+    <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+      <div class="p-4 border-b border-slate-100"><h2 class="font-bold text-lg">7-Day Forecast in Orlando</h2></div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[320px] text-sm text-left">
           <thead class="bg-slate-50 text-xs uppercase text-slate-500">
             <tr><th class="py-2.5 px-4">Date</th><th class="py-2.5 px-4">Rain Chance</th><th class="py-2.5 px-4">High / Low</th></tr>
           </thead>
-          <tbody class="divide-y divide-slate-100"><tr><td class='py-2.5 px-4 font-medium text-slate-900'>2026-12-18</td><td class='py-2.5 px-4 text-sky-700 font-medium'>11%</td><td class='py-2.5 px-4 font-semibold'>63°F / 49°F</td></tr><tr><td class='py-2.5 px-4 font-medium text-slate-900'>2026-12-19</td><td class='py-2.5 px-4 text-sky-700 font-medium'>5%</td><td class='py-2.5 px-4 font-semibold'>60°F / 45°F</td></tr><tr><td class='py-2.5 px-4 font-medium text-slate-900'>2026-12-20</td><td class='py-2.5 px-4 text-sky-700 font-medium'>0%</td><td class='py-2.5 px-4 font-semibold'>70°F / 52°F</td></tr><tr><td class='py-2.5 px-4 font-medium text-slate-900'>2026-12-21</td><td class='py-2.5 px-4 text-sky-700 font-medium'>15%</td><td class='py-2.5 px-4 font-semibold'>71°F / 60°F</td></tr><tr><td class='py-2.5 px-4 font-medium text-slate-900'>2026-12-22</td><td class='py-2.5 px-4 text-sky-700 font-medium'>28%</td><td class='py-2.5 px-4 font-semibold'>68°F / 64°F</td></tr><tr><td class='py-2.5 px-4 font-medium text-slate-900'>2026-12-23</td><td class='py-2.5 px-4 text-sky-700 font-medium'>22%</td><td class='py-2.5 px-4 font-semibold'>83°F / 66°F</td></tr><tr><td class='py-2.5 px-4 font-medium text-slate-900'>2026-12-24</td><td class='py-2.5 px-4 text-sky-700 font-medium'>55%</td><td class='py-2.5 px-4 font-semibold'>86°F / 69°F</td></tr></tbody>
+          <tbody class="divide-y divide-slate-100"><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-18</td><td class="py-2.5 px-4 text-sky-700 whitespace-nowrap">11%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap">17°C <span class="text-slate-400 font-normal">/ 10°C</span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-19</td><td class="py-2.5 px-4 text-sky-700 whitespace-nowrap">5%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap">15°C <span class="text-slate-400 font-normal">/ 7°C</span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-20</td><td class="py-2.5 px-4 text-sky-700 whitespace-nowrap">0%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap">21°C <span class="text-slate-400 font-normal">/ 11°C</span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-21</td><td class="py-2.5 px-4 text-sky-700 whitespace-nowrap">15%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap">22°C <span class="text-slate-400 font-normal">/ 16°C</span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-22</td><td class="py-2.5 px-4 text-sky-700 whitespace-nowrap">28%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap">20°C <span class="text-slate-400 font-normal">/ 18°C</span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-23</td><td class="py-2.5 px-4 text-sky-700 whitespace-nowrap">22%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap">28°C <span class="text-slate-400 font-normal">/ 19°C</span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-24</td><td class="py-2.5 px-4 text-sky-700 whitespace-nowrap">55%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap">30°C <span class="text-slate-400 font-normal">/ 21°C</span></td></tr></tbody>
         </table>
-      </section>
-    </div>
-
-    <aside class="lg:col-span-4 space-y-6">
-      <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 shadow-sm">
-        <span class="text-[10px] font-bold uppercase text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">Free Local Quote</span>
-        <h2 class="font-extrabold text-base mt-2">HVAC & AC Repair in Orlando</h2>
-        <p class="text-xs text-slate-600 mt-1">Need <strong>HVAC & AC Repair</strong> in Orlando? Connect with vetted local pros.</p>
-        <a href="#quote" class="mt-4 block w-full text-center py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">Get Free Estimate →</a>
       </div>
-    </aside>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
+      <h2 class="font-bold text-lg">Frequently Asked Questions</h2>
+      <div>
+        <h3 class="text-sm font-semibold text-slate-900">What is the weather in Orlando right now?</h3>
+        <p class="text-xs text-slate-600 mt-1">It is currently 10°C (Clear Sky) in Orlando, Florida with humidity at 82% and wind speed of 9 km/h.</p>
+      </div>
+      <div>
+        <h3 class="text-sm font-semibold text-slate-900">What is the air quality index (AQI) in Orlando today?</h3>
+        <p class="text-xs text-slate-600 mt-1">The current US Air Quality Index (AQI) in Orlando is 44.</p>
+      </div>
+    </section>
   </main>
   <footer class="border-t border-slate-200 bg-white mt-14">
-    <div class="max-w-5xl mx-auto px-4 py-10">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
-        <div>
-          <a href="/" class="inline-flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-xs">C</span>
-            <span class="font-extrabold text-lg tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></span>
-          </a>
-          <p class="text-xs text-slate-500 mt-2.5 leading-relaxed max-w-xs">
-            Fast, live local weather forecasts, 7-day outlooks, UV index ratings, and US Air Quality (AQI) updated hourly.
-          </p>
-        </div>
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Popular Cities</h3>
-          <ul class="space-y-2 text-xs text-slate-600">
-            <li><a href="/us/new-york/new-york/" class="hover:text-sky-600 transition">New York Weather</a></li>
-            <li><a href="/us/texas/austin/" class="hover:text-sky-600 transition">Austin Weather</a></li>
-            <li><a href="/uk/england/london/" class="hover:text-sky-600 transition">London Weather</a></li>
-            <li><a href="/in/maharashtra/mumbai/" class="hover:text-sky-600 transition">Mumbai Weather</a></li>
-            <li><a href="/au/new-south-wales/sydney/" class="hover:text-sky-600 transition">Sydney Weather</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Company &amp; Legal</h3>
-          <ul class="space-y-2 text-xs text-slate-600">
-            <li><a href="/about/" class="hover:text-sky-600 transition">About Us</a></li>
-            <li><a href="/contact/" class="hover:text-sky-600 transition">Contact</a></li>
-            <li><a href="/privacy-policy/" class="hover:text-sky-600 transition">Privacy Policy</a></li>
-            <li><a href="/sitemap.xml" class="hover:text-sky-600 transition">Sitemap</a></li>
-          </ul>
-        </div>
+    <div class="max-w-5xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
+      <div>
+        <a href="/" class="font-extrabold text-lg text-slate-900">climi<span class="text-sky-600">.net</span></a>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Live local weather, 7-day forecasts, UV index, and US air quality (AQI) updated hourly for cities worldwide.</p>
       </div>
-      <div class="border-t border-slate-100 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <div>&copy; 2026 <span class="font-semibold text-slate-800">climi.net</span>. All rights reserved.</div>
-        <div>Live weather &amp; air quality data powered by Open-Meteo.</div>
+      <div>
+        <h3 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider">Popular Cities</h3>
+        <ul class="space-y-1.5 text-xs text-slate-600">
+          <li><a href="/us/texas/austin/" class="hover:text-sky-600">Austin, TX</a></li>
+          <li><a href="/us/new-york/new-york/" class="hover:text-sky-600">New York, NY</a></li>
+          <li><a href="/uk/england/london/" class="hover:text-sky-600">London, UK</a></li>
+          <li><a href="/ca/ontario/toronto/" class="hover:text-sky-600">Toronto, CA</a></li>
+          <li><a href="/au/new-south-wales/sydney/" class="hover:text-sky-600">Sydney, AU</a></li>
+        </ul>
       </div>
+      <div>
+        <h3 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider">Company &amp; Legal</h3>
+        <ul class="space-y-1.5 text-xs text-slate-600">
+          <li><a href="/about/" class="hover:text-sky-600">About Us</a></li>
+          <li><a href="/contact/" class="hover:text-sky-600">Contact</a></li>
+          <li><a href="/privacy-policy/" class="hover:text-sky-600">Privacy Policy</a></li>
+          <li><a href="/sitemap.xml" class="hover:text-sky-600">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-slate-100 py-4 text-center text-xs text-slate-400">
+      &copy; 2026 climi.net &mdash; Powered by Open-Meteo API
     </div>
   </footer>
 </body>

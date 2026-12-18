@@ -1,12 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us | Climi.net</title>
-  <meta name="description" content="Learn how Climi.net delivers fast, hourly-updated weather forecasts, UV index ratings, and air quality data.">
-  <link rel="canonical" href="https://climi.net/about/">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "About Us", "url": "https://climi.net/about/", "description": "Learn how Climi.net delivers fast, hourly-updated weather forecasts, UV index ratings, and air quality data.", "isPartOf": {"@type": "WebSite", "name": "Climi.net", "url": "https://climi.net/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://climi.net/"}, {"@type": "ListItem", "position": 2, "name": "About Climi.net", "item": "https://climi.net/about/"}]}]}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us | climi.net</title>
+  <meta name="description" content="Learn about climi.net, our hourly weather data sources, and our mission to provide fast, accurate global forecasts." />
+  <link rel="canonical" href="https://climi.net/about/" />
+  <script type="application/ld+json">[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "About Us",
+    "url": "https://climi.net/about/",
+    "description": "Learn about climi.net, our hourly weather data sources, and our mission to provide fast, accurate global forecasts."
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://climi.net/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "About Us",
+        "item": "https://climi.net/about/"
+      }
+    ]
+  }
+]</script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -16,7 +42,7 @@
   <!-- End Google Tag Manager -->
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+<body class="bg-slate-50 text-slate-900 font-sans antialiased overflow-x-hidden">
   <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-57VLHPRJ"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -27,61 +53,59 @@
         <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">C</span>
         <span class="font-extrabold text-xl tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></span>
       </a>
-      <nav aria-label="Main navigation" class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm">
+      <nav aria-label="Main navigation" class="hidden sm:flex items-center gap-6 text-sm">
         <a href="/" class="text-slate-600 hover:text-slate-900 font-medium transition">Home</a>
         <a href="/#cities" class="text-slate-600 hover:text-slate-900 font-medium transition">Cities</a>
         <a href="/about/" class="text-sky-600 font-semibold">About</a>
         <a href="/contact/" class="text-slate-600 hover:text-slate-900 font-medium transition">Contact</a>
       </nav>
+      <button type="button" aria-label="Toggle menu" aria-expanded="false" onclick="const m=document.getElementById('mobileMenu');const open=m.classList.toggle('hidden');this.setAttribute('aria-expanded',String(!open));" class="sm:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
     </div>
-  </header>
-
-  <main class="max-w-3xl mx-auto px-4 py-10">
-    <nav class="text-xs text-slate-500 mb-4">
-      <a href="/" class="hover:text-sky-600">Home</a> / <strong class="text-slate-800">About Climi.net</strong>
+    <nav id="mobileMenu" aria-label="Mobile navigation" class="hidden sm:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-2 text-sm shadow-sm">
+      <a href="/" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">Home</a>
+      <a href="/#cities" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">Cities</a>
+      <a href="/about/" class="block py-1.5 text-sky-600 font-semibold">About</a>
+      <a href="/contact/" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">Contact</a>
     </nav>
-    <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4 text-sm text-slate-700 leading-relaxed">
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">About Climi.net</h1>
-      <p><strong>Climi.net</strong> is a fast, lightweight global weather and air quality directory built for quick daily planning.</p><p>Our forecasts are powered by live meteorological and environmental data from Open-Meteo and updated automatically every hour across major cities in the United States, United Kingdom, Canada, Australia, Europe, and Asia.</p><p>Whether you are checking rain risk before a commute, monitoring the UV index, or tracking local US Air Quality Index (AQI) levels, Climi.net gives you clear answers with zero clutter.</p>
-    </article>
+  </header>
+  <main class="max-w-3xl mx-auto px-4 py-8 sm:py-12">
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">About Us</h1>
+      <div class="text-sm text-slate-600 leading-relaxed space-y-4">
+        <p><strong>climi.net</strong> is a fast, lightweight global weather and air quality platform providing hourly updated forecasts, UV index, rain probability, and US AQI ratings for cities worldwide.</p><p>Our weather and air quality data is powered by the Open-Meteo API, delivering clean, reliable forecasts optimized for both desktop and mobile devices.</p>
+      </div>
+    </div>
   </main>
-
   <footer class="border-t border-slate-200 bg-white mt-14">
-    <div class="max-w-5xl mx-auto px-4 py-10">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
-        <div>
-          <a href="/" class="inline-flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-xs">C</span>
-            <span class="font-extrabold text-lg tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></span>
-          </a>
-          <p class="text-xs text-slate-500 mt-2.5 leading-relaxed max-w-xs">
-            Fast, live local weather forecasts, 7-day outlooks, UV index ratings, and US Air Quality (AQI) updated hourly.
-          </p>
-        </div>
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Popular Cities</h3>
-          <ul class="space-y-2 text-xs text-slate-600">
-            <li><a href="/us/new-york/new-york/" class="hover:text-sky-600 transition">New York Weather</a></li>
-            <li><a href="/us/texas/austin/" class="hover:text-sky-600 transition">Austin Weather</a></li>
-            <li><a href="/uk/england/london/" class="hover:text-sky-600 transition">London Weather</a></li>
-            <li><a href="/in/maharashtra/mumbai/" class="hover:text-sky-600 transition">Mumbai Weather</a></li>
-            <li><a href="/au/new-south-wales/sydney/" class="hover:text-sky-600 transition">Sydney Weather</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Company &amp; Legal</h3>
-          <ul class="space-y-2 text-xs text-slate-600">
-            <li><a href="/about/" class="hover:text-sky-600 transition">About Us</a></li>
-            <li><a href="/contact/" class="hover:text-sky-600 transition">Contact</a></li>
-            <li><a href="/privacy-policy/" class="hover:text-sky-600 transition">Privacy Policy</a></li>
-            <li><a href="/sitemap.xml" class="hover:text-sky-600 transition">Sitemap</a></li>
-          </ul>
-        </div>
+    <div class="max-w-5xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
+      <div>
+        <a href="/" class="font-extrabold text-lg text-slate-900">climi<span class="text-sky-600">.net</span></a>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Live local weather, 7-day forecasts, UV index, and US air quality (AQI) updated hourly for cities worldwide.</p>
       </div>
-      <div class="border-t border-slate-100 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <div>&copy; 2026 <span class="font-semibold text-slate-800">climi.net</span>. All rights reserved.</div>
-        <div>Live weather &amp; air quality data powered by Open-Meteo.</div>
+      <div>
+        <h3 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider">Popular Cities</h3>
+        <ul class="space-y-1.5 text-xs text-slate-600">
+          <li><a href="/us/texas/austin/" class="hover:text-sky-600">Austin, TX</a></li>
+          <li><a href="/us/new-york/new-york/" class="hover:text-sky-600">New York, NY</a></li>
+          <li><a href="/uk/england/london/" class="hover:text-sky-600">London, UK</a></li>
+          <li><a href="/ca/ontario/toronto/" class="hover:text-sky-600">Toronto, CA</a></li>
+          <li><a href="/au/new-south-wales/sydney/" class="hover:text-sky-600">Sydney, AU</a></li>
+        </ul>
       </div>
+      <div>
+        <h3 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider">Company &amp; Legal</h3>
+        <ul class="space-y-1.5 text-xs text-slate-600">
+          <li><a href="/about/" class="hover:text-sky-600">About Us</a></li>
+          <li><a href="/contact/" class="hover:text-sky-600">Contact</a></li>
+          <li><a href="/privacy-policy/" class="hover:text-sky-600">Privacy Policy</a></li>
+          <li><a href="/sitemap.xml" class="hover:text-sky-600">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-slate-100 py-4 text-center text-xs text-slate-400">
+      &copy; 2026 climi.net &mdash; Powered by Open-Meteo API
     </div>
   </footer>
 </body>
