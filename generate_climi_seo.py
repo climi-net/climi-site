@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Climi.net — Programmatic SEO Static Site Generator
+Climi — Programmatic SEO Static Site Generator
 --------------------------------------------------
 Fetches live weather & AQI from Open-Meteo (no API key required)
 and generates pre-rendered, Google-indexable HTML pages + sitemap.xml.
@@ -133,6 +133,72 @@ def get_gtm_body_snippet() -> str:
   <!-- End Google Tag Manager (noscript) -->"""
 
 
+def get_header_html(active_page: str = "") -> str:
+    """Return a consistent, responsive sticky top navigation header."""
+    def nav_cls(name: str) -> str:
+        if active_page == name:
+            return "text-sky-600 font-semibold"
+        return "text-slate-600 hover:text-slate-900 font-medium transition"
+
+    return f"""  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2 shrink-0">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">C</span>
+        <span class="font-extrabold text-xl tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></span>
+      </a>
+      <nav aria-label="Main navigation" class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm">
+        <a href="/" class="{nav_cls('home')}">Home</a>
+        <a href="/#cities" class="{nav_cls('cities')}">Cities</a>
+        <a href="/about/" class="{nav_cls('about')}">About</a>
+        <a href="/contact/" class="{nav_cls('contact')}">Contact</a>
+      </nav>
+    </div>
+  </header>"""
+
+
+def get_footer_html() -> str:
+    """Return a clean, SEO- and user-friendly multi-column site footer."""
+    year = datetime.now(timezone.utc).year
+    return f"""  <footer class="border-t border-slate-200 bg-white mt-14">
+    <div class="max-w-5xl mx-auto px-4 py-10">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
+        <div>
+          <a href="/" class="inline-flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-xs">C</span>
+            <span class="font-extrabold text-lg tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></span>
+          </a>
+          <p class="text-xs text-slate-500 mt-2.5 leading-relaxed max-w-xs">
+            Fast, live local weather forecasts, 7-day outlooks, UV index ratings, and US Air Quality (AQI) updated hourly.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Popular Cities</h3>
+          <ul class="space-y-2 text-xs text-slate-600">
+            <li><a href="/us/new-york/new-york/" class="hover:text-sky-600 transition">New York Weather</a></li>
+            <li><a href="/us/texas/austin/" class="hover:text-sky-600 transition">Austin Weather</a></li>
+            <li><a href="/uk/england/london/" class="hover:text-sky-600 transition">London Weather</a></li>
+            <li><a href="/in/maharashtra/mumbai/" class="hover:text-sky-600 transition">Mumbai Weather</a></li>
+            <li><a href="/au/new-south-wales/sydney/" class="hover:text-sky-600 transition">Sydney Weather</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Company &amp; Legal</h3>
+          <ul class="space-y-2 text-xs text-slate-600">
+            <li><a href="/about/" class="hover:text-sky-600 transition">About Us</a></li>
+            <li><a href="/contact/" class="hover:text-sky-600 transition">Contact</a></li>
+            <li><a href="/privacy-policy/" class="hover:text-sky-600 transition">Privacy Policy</a></li>
+            <li><a href="/sitemap.xml" class="hover:text-sky-600 transition">Sitemap</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-slate-100 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <div>&copy; {year} <span class="font-semibold text-slate-800">climi.net</span>. All rights reserved.</div>
+        <div>Live weather &amp; air quality data powered by Open-Meteo.</div>
+      </div>
+    </div>
+  </footer>"""
+
+
 def render_static_page(title: str, desc: str, slug: str, heading: str, body_html: str) -> str:
     """Render a clean, AdSense-ready trust page (About, Privacy Policy, Contact)."""
     canonical = f"{DOMAIN}/{slug}/"
@@ -170,12 +236,7 @@ def render_static_page(title: str, desc: str, slug: str, heading: str, body_html
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
 {get_gtm_body_snippet()}
-  <header class="bg-white border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="/" class="font-extrabold text-xl tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></a>
-      <a href="/" class="text-xs font-semibold text-sky-700 hover:underline">All Cities →</a>
-    </div>
-  </header>
+{get_header_html(slug)}
 
   <main class="max-w-3xl mx-auto px-4 py-10">
     <nav class="text-xs text-slate-500 mb-4">
@@ -187,16 +248,7 @@ def render_static_page(title: str, desc: str, slug: str, heading: str, body_html
     </article>
   </main>
 
-  <footer class="border-t border-slate-200 bg-white mt-12">
-    <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <div><span class="font-bold text-slate-800">climi.net</span> — Live Weather &amp; Air Quality Forecasts.</div>
-      <div class="flex items-center gap-4">
-        <a href="/about/" class="hover:text-slate-900">About</a>
-        <a href="/privacy-policy/" class="hover:text-slate-900">Privacy Policy</a>
-        <a href="/contact/" class="hover:text-slate-900">Contact</a>
-      </div>
-    </div>
-  </footer>
+{get_footer_html()}
 </body>
 </html>
 """
@@ -302,12 +354,7 @@ def render_city_html(city: dict, weather: dict, aqi: int, canonical: str) -> str
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
 {get_gtm_body_snippet()}
-  <header class="bg-white border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="/" class="font-extrabold text-xl tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></a>
-      <a href="/" class="text-xs font-semibold text-sky-700 hover:underline">All Cities →</a>
-    </div>
-  </header>
+{get_header_html('cities')}
 
   <main class="max-w-5xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     <div class="lg:col-span-8 space-y-6">
@@ -348,16 +395,7 @@ def render_city_html(city: dict, weather: dict, aqi: int, canonical: str) -> str
       </div>
     </aside>
   </main>
-  <footer class="border-t border-slate-200 bg-white mt-12">
-    <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <div><span class="font-bold text-slate-800">climi.net</span> — Live Weather &amp; Air Quality Forecasts.</div>
-      <div class="flex items-center gap-4">
-        <a href="/about/" class="hover:text-slate-900">About</a>
-        <a href="/privacy-policy/" class="hover:text-slate-900">Privacy Policy</a>
-        <a href="/contact/" class="hover:text-slate-900">Contact</a>
-      </div>
-    </div>
-  </footer>
+{get_footer_html()}
 </body>
 </html>
 """
@@ -482,11 +520,12 @@ def main():
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
 {get_gtm_body_snippet()}
+{get_header_html('home')}
   <div class="max-w-5xl mx-auto px-4 py-8 sm:py-10">
-    <!-- Header & Global Search Bar -->
+    <!-- Hero & Global Search Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-extrabold">climi<span class="text-sky-600">.net</span> Live Weather &amp; Air Quality</h1>
+        <h1 class="text-3xl font-extrabold">Live Weather &amp; Air Quality</h1>
         <p class="text-sm text-slate-600 mt-1 max-w-2xl">Instant local weather, UV index, rain chance, and US AQI for your location or any city worldwide.</p>
       </div>
       <div class="relative w-full sm:w-80 shrink-0">
@@ -520,22 +559,13 @@ def main():
     </section>
 
     <!-- SEO Directory Grid -->
-    <h2 class="text-lg font-bold text-slate-900 mt-10">Popular Global Cities</h2>
+    <h2 id="cities" class="text-lg font-bold text-slate-900 mt-10 scroll-mt-20">Popular Global Cities</h2>
     <p class="text-xs text-slate-500 mt-0.5">Pre-rendered 7-day forecasts updated every hour.</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
       {''.join(hub_links)}
     </div>
   </div>
-  <footer class="border-t border-slate-200 bg-white mt-12">
-    <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <div><span class="font-bold text-slate-800">climi.net</span> — Live Weather &amp; Air Quality Forecasts.</div>
-      <div class="flex items-center gap-4">
-        <a href="/about/" class="hover:text-slate-900">About</a>
-        <a href="/privacy-policy/" class="hover:text-slate-900">Privacy Policy</a>
-        <a href="/contact/" class="hover:text-slate-900">Contact</a>
-      </div>
-    </div>
-  </footer>
+{get_footer_html()}
 
   <script>
     async function loadWeather(lat, lon, label, cc) {{
@@ -681,18 +711,6 @@ def main():
 
     document.addEventListener('click', (e) => {{
       if (!searchInput.contains(e.target) && !searchBtn.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.add('hidden');
-    }});
-
-    dropdown.addEventListener('click', (e) => {{
-      const btn = e.target.closest('button[data-lat]');
-      if (!btn) return;
-      dropdown.classList.add('hidden');
-      searchInput.value = '';
-      loadWeather(parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lon), btn.dataset.label, btn.dataset.cc);
-    }});
-
-    document.addEventListener('click', (e) => {{
-      if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.add('hidden');
     }});
 
     // Auto-detect on page load (IP first for zero popup friction, GPS button for exact pin)
