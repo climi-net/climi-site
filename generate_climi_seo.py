@@ -3,9 +3,9 @@ generate_climi_seo.py
 Complete static-site generator for climi.net.
 
 Generates:
-  - dist/index.html (Live auto-location + global search + 31-city directory hub)
-  - dist/{country}/{state}/{city}/index.html (31 pre-rendered SEO city pages)
-  - dist/widget/{country}/{state}/{city}/index.html (31 embeddable weather widgets)
+  - dist/index.html (Live auto-location + global search + 65+ city directory hub)
+  - dist/{country}/{state}/{city}/index.html (Pre-rendered SEO city pages with Activity Scorecard & °C/°F toggle)
+  - dist/widget/{country}/{state}/{city}/index.html (Embeddable weather widgets)
   - dist/about/index.html
   - dist/privacy-policy/index.html
   - dist/contact/index.html
@@ -27,44 +27,79 @@ SITE_URL = "https://climi.net"
 OUT_DIR = "dist"
 GTM_ID = "GTM-57VLHPRJ"
 
-# 31 Tier-1 & Global Cities
+# 65+ Tier-1 & Global High-Opportunity Cities
 CITIES: List[Dict[str, Any]] = [
-    # United States
+    # United States (30 cities)
     {"name": "Austin", "state": "Texas", "country": "United States", "cc": "us", "lat": 30.2672, "lon": -97.7431},
     {"name": "Dallas", "state": "Texas", "country": "United States", "cc": "us", "lat": 32.7767, "lon": -96.7970},
     {"name": "Houston", "state": "Texas", "country": "United States", "cc": "us", "lat": 29.7604, "lon": -95.3698},
+    {"name": "San Antonio", "state": "Texas", "country": "United States", "cc": "us", "lat": 29.4241, "lon": -98.4936},
     {"name": "Miami", "state": "Florida", "country": "United States", "cc": "us", "lat": 25.7617, "lon": -80.1918},
     {"name": "Orlando", "state": "Florida", "country": "United States", "cc": "us", "lat": 28.5383, "lon": -81.3792},
+    {"name": "Tampa", "state": "Florida", "country": "United States", "cc": "us", "lat": 27.9506, "lon": -82.4572},
+    {"name": "Jacksonville", "state": "Florida", "country": "United States", "cc": "us", "lat": 30.3322, "lon": -81.6557},
     {"name": "New York", "state": "New York", "country": "United States", "cc": "us", "lat": 40.7128, "lon": -74.0060},
+    {"name": "Buffalo", "state": "New York", "country": "United States", "cc": "us", "lat": 42.8864, "lon": -78.8784},
     {"name": "Los Angeles", "state": "California", "country": "United States", "cc": "us", "lat": 34.0522, "lon": -118.2437},
     {"name": "San Francisco", "state": "California", "country": "United States", "cc": "us", "lat": 37.7749, "lon": -122.4194},
     {"name": "San Diego", "state": "California", "country": "United States", "cc": "us", "lat": 32.7157, "lon": -117.1611},
+    {"name": "Sacramento", "state": "California", "country": "United States", "cc": "us", "lat": 38.5816, "lon": -121.4944},
     {"name": "Chicago", "state": "Illinois", "country": "United States", "cc": "us", "lat": 41.8781, "lon": -87.6298},
     {"name": "Phoenix", "state": "Arizona", "country": "United States", "cc": "us", "lat": 33.4484, "lon": -112.0740},
+    {"name": "Tucson", "state": "Arizona", "country": "United States", "cc": "us", "lat": 32.2226, "lon": -110.9747},
     {"name": "Seattle", "state": "Washington", "country": "United States", "cc": "us", "lat": 47.6062, "lon": -122.3321},
     {"name": "Denver", "state": "Colorado", "country": "United States", "cc": "us", "lat": 39.7392, "lon": -104.9903},
     {"name": "Atlanta", "state": "Georgia", "country": "United States", "cc": "us", "lat": 33.7490, "lon": -84.3880},
     {"name": "Boston", "state": "Massachusetts", "country": "United States", "cc": "us", "lat": 42.3601, "lon": -71.0589},
     {"name": "Las Vegas", "state": "Nevada", "country": "United States", "cc": "us", "lat": 36.1699, "lon": -115.1398},
-    # United Kingdom
+    {"name": "Charlotte", "state": "North Carolina", "country": "United States", "cc": "us", "lat": 35.2271, "lon": -80.8431},
+    {"name": "Raleigh", "state": "North Carolina", "country": "United States", "cc": "us", "lat": 35.7796, "lon": -78.6382},
+    {"name": "Nashville", "state": "Tennessee", "country": "United States", "cc": "us", "lat": 36.1627, "lon": -86.7816},
+    {"name": "Philadelphia", "state": "Pennsylvania", "country": "United States", "cc": "us", "lat": 39.9526, "lon": -75.1652},
+    {"name": "Portland", "state": "Oregon", "country": "United States", "cc": "us", "lat": 45.5152, "lon": -122.6784},
+    {"name": "Minneapolis", "state": "Minnesota", "country": "United States", "cc": "us", "lat": 44.9778, "lon": -93.2650},
+    {"name": "New Orleans", "state": "Louisiana", "country": "United States", "cc": "us", "lat": 29.9511, "lon": -90.0715},
+    {"name": "Honolulu", "state": "Hawaii", "country": "United States", "cc": "us", "lat": 21.3069, "lon": -157.8583},
+    # United Kingdom (6 cities)
     {"name": "London", "state": "England", "country": "United Kingdom", "cc": "uk", "lat": 51.5074, "lon": -0.1278},
     {"name": "Manchester", "state": "England", "country": "United Kingdom", "cc": "uk", "lat": 53.4808, "lon": -2.2426},
+    {"name": "Birmingham", "state": "England", "country": "United Kingdom", "cc": "uk", "lat": 52.4862, "lon": -1.8904},
+    {"name": "Bristol", "state": "England", "country": "United Kingdom", "cc": "uk", "lat": 51.4545, "lon": -2.5879},
     {"name": "Edinburgh", "state": "Scotland", "country": "United Kingdom", "cc": "uk", "lat": 55.9533, "lon": -3.1883},
-    # Canada
+    {"name": "Glasgow", "state": "Scotland", "country": "United Kingdom", "cc": "uk", "lat": 55.8642, "lon": -4.2518},
+    # Canada (5 cities)
     {"name": "Toronto", "state": "Ontario", "country": "Canada", "cc": "ca", "lat": 43.6532, "lon": -79.3832},
+    {"name": "Ottawa", "state": "Ontario", "country": "Canada", "cc": "ca", "lat": 45.4215, "lon": -75.6972},
     {"name": "Vancouver", "state": "British Columbia", "country": "Canada", "cc": "ca", "lat": 49.2827, "lon": -123.1207},
     {"name": "Montreal", "state": "Quebec", "country": "Canada", "cc": "ca", "lat": 45.5017, "lon": -73.5673},
-    # Australia
+    {"name": "Calgary", "state": "Alberta", "country": "Canada", "cc": "ca", "lat": 51.0447, "lon": -114.0719},
+    # Australia (5 cities)
     {"name": "Sydney", "state": "New South Wales", "country": "Australia", "cc": "au", "lat": -33.8688, "lon": 151.2093},
     {"name": "Melbourne", "state": "Victoria", "country": "Australia", "cc": "au", "lat": -37.8136, "lon": 144.9631},
     {"name": "Brisbane", "state": "Queensland", "country": "Australia", "cc": "au", "lat": -27.4698, "lon": 153.0251},
-    # Europe, Asia & Middle East
+    {"name": "Perth", "state": "Western Australia", "country": "Australia", "cc": "au", "lat": -31.9505, "lon": 115.8605},
+    {"name": "Adelaide", "state": "South Australia", "country": "Australia", "cc": "au", "lat": -34.9285, "lon": 138.6007},
+    # India (8 cities)
+    {"name": "Mumbai", "state": "Maharashtra", "country": "India", "cc": "in", "lat": 19.0760, "lon": 72.8777},
+    {"name": "Pune", "state": "Maharashtra", "country": "India", "cc": "in", "lat": 18.5204, "lon": 73.8567},
+    {"name": "Delhi", "state": "Delhi", "country": "India", "cc": "in", "lat": 28.6139, "lon": 77.2090},
+    {"name": "Bengaluru", "state": "Karnataka", "country": "India", "cc": "in", "lat": 12.9716, "lon": 77.5946},
+    {"name": "Hyderabad", "state": "Telangana", "country": "India", "cc": "in", "lat": 17.3850, "lon": 78.4867},
+    {"name": "Chennai", "state": "Tamil Nadu", "country": "India", "cc": "in", "lat": 13.0827, "lon": 80.2707},
+    {"name": "Kolkata", "state": "West Bengal", "country": "India", "cc": "in", "lat": 22.5726, "lon": 88.3639},
+    {"name": "Ahmedabad", "state": "Gujarat", "country": "India", "cc": "in", "lat": 23.0225, "lon": 72.5714},
+    # Europe, Asia & Middle East (11 cities)
     {"name": "Dubai", "state": "Dubai", "country": "United Arab Emirates", "cc": "ae", "lat": 25.2048, "lon": 55.2708},
+    {"name": "Abu Dhabi", "state": "Abu Dhabi", "country": "United Arab Emirates", "cc": "ae", "lat": 24.4539, "lon": 54.3773},
     {"name": "Singapore", "state": "Central", "country": "Singapore", "cc": "sg", "lat": 1.3521, "lon": 103.8198},
     {"name": "Tokyo", "state": "Tokyo", "country": "Japan", "cc": "jp", "lat": 35.6762, "lon": 139.6503},
+    {"name": "Osaka", "state": "Osaka", "country": "Japan", "cc": "jp", "lat": 34.6937, "lon": 135.5023},
     {"name": "Paris", "state": "Ile-de-France", "country": "France", "cc": "fr", "lat": 48.8566, "lon": 2.3522},
     {"name": "Berlin", "state": "Berlin", "country": "Germany", "cc": "de", "lat": 52.5200, "lon": 13.4050},
-    {"name": "Mumbai", "state": "Maharashtra", "country": "India", "cc": "in", "lat": 19.0760, "lon": 72.8777},
+    {"name": "Munich", "state": "Bavaria", "country": "Germany", "cc": "de", "lat": 48.1351, "lon": 11.5820},
+    {"name": "Amsterdam", "state": "North Holland", "country": "Netherlands", "cc": "nl", "lat": 52.3676, "lon": 4.9041},
+    {"name": "Madrid", "state": "Madrid", "country": "Spain", "cc": "es", "lat": 40.4168, "lon": -3.7038},
+    {"name": "Rome", "state": "Lazio", "country": "Italy", "cc": "it", "lat": 41.9028, "lon": 12.4964},
 ]
 
 
@@ -122,7 +157,7 @@ def get_gtm_body_snippet() -> str:
 
 
 def get_inline_css() -> str:
-    """Tiny, zero-request inline CSS with WCAG AA accessible contrast."""
+    """Lightweight, zero-request inline CSS tuned for 100/100 Core Web Vitals & WCAG AA contrast."""
     return """  <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -132,7 +167,7 @@ def get_inline_css() -> str:
     .sticky{position:sticky}.top-0{top:0}.z-40{z-index:40}.z-30{z-index:30}
     .relative{position:relative}.absolute{position:absolute}.left-0{left:0}.right-0{right:0}
     .block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}
-    .inline-block{display:inline-block}
+    .inline-block{display:inline-block}.inline-flex{display:inline-flex}
     .flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}
     .items-center{align-items:center}.justify-between{justify-content:space-between}
     .shrink-0{flex-shrink:0}.min-w-0{min-width:0}
@@ -140,9 +175,9 @@ def get_inline_css() -> str:
     .max-w-5xl{max-width:64rem}.max-w-3xl{max-width:48rem}.max-w-2xl{max-width:42rem}.max-w-xl{max-width:36rem}.max-h-72{max-height:18rem}
     .mx-auto{margin-left:auto;margin-right:auto}
     .mt-0\\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-10{margin-top:2.5rem}.mt-14{margin-top:3.5rem}
-    .mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}
+    .mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}
     .p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}
-    .px-2\\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}
+    .px-2{padding-left:.5rem;padding-right:.5rem}.px-2\\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}
     .py-0\\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}
     .gap-1\\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}
     .space-y-1\\.5>*+*{margin-top:.375rem}.space-y-2>*+*{margin-top:.5rem}.space-y-3>*+*{margin-top:.75rem}.space-y-4>*+*{margin-top:1rem}.space-y-6>*+*{margin-top:1.5rem}
@@ -153,12 +188,13 @@ def get_inline_css() -> str:
     .last\\:border-b-0:last-child{border-bottom:0}
     .bg-white{background:#fff}.bg-white\\/95{background:rgba(255,255,255,.95)}.bg-white\\/10{background:rgba(255,255,255,.1)}
     .bg-slate-50{background:#f8fafc}.bg-sky-600{background:#0369a1}
+    .bg-emerald-50{background:#ecfdf5}.bg-amber-50{background:#fffbeb}.bg-rose-50{background:#fff1f2}.bg-sky-50{background:#f0f9ff}
     .bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-from),var(--tw-to))}
     .from-sky-500{--tw-from:#0ea5e9}.to-indigo-600{--tw-to:#4f46e5}
     .from-slate-900{--tw-from:#0f172a}.to-sky-950{--tw-to:#082f49}
     .backdrop-blur{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
     .text-white{color:#fff}.text-slate-900{color:#0f172a}.text-slate-800{color:#1e293b}.text-slate-600{color:#475569}.text-slate-500{color:#64748b}.text-slate-400{color:#64748b}.text-slate-300{color:#cbd5e1}
-    .text-sky-300{color:#7dd3fc}.text-sky-600{color:#0369a1}.text-sky-700{color:#0369a1}.text-rose-600{color:#e11d48}
+    .text-sky-300{color:#7dd3fc}.text-sky-600{color:#0369a1}.text-sky-700{color:#0369a1}.text-rose-700{color:#be123c}.text-emerald-700{color:#047857}.text-amber-700{color:#b45309}
     .text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-base{font-size:1rem;line-height:1.5rem}
     .text-lg{font-size:1.125rem;line-height:1.75rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}
     .font-normal{font-weight:400}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}.font-extrabold{font-weight:800}
@@ -172,6 +208,7 @@ def get_inline_css() -> str:
     .hover\\:bg-slate-50:hover{background:#f8fafc}.hover\\:bg-slate-100:hover{background:#f1f5f9}.hover\\:bg-sky-50:hover{background:#f0f9ff}.hover\\:bg-sky-700:hover{background:#075985}.hover\\:bg-white\\/20:hover{background:rgba(255,255,255,.2)}
     .hover\\:border-sky-400:hover{border-color:#38bdf8}.hover\\:shadow-sm:hover{box-shadow:0 1px 3px 0 rgba(0,0,0,.08)}
     .focus\\:outline-none:focus{outline:none}.focus\\:ring-2:focus{box-shadow:0 0 0 2px #0ea5e9}
+    .badge-go{background:#d1fae5;color:#065f46}.badge-warn{background:#fef3c7;color:#92400e}.badge-bad{background:#ffe4e6;color:#9f1239}
     table{border-collapse:collapse;width:100%}
     @media(min-width:640px){
       .sm\\:flex{display:flex}.sm\\:hidden{display:none}.sm\\:flex-row{flex-direction:row}.sm\\:items-end{align-items:flex-end}.sm\\:items-center{align-items:center}
@@ -227,16 +264,16 @@ def get_footer_html() -> str:
     <div class="max-w-5xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
       <div>
         <a href="/" class="font-extrabold text-lg text-slate-900">climi<span class="text-sky-600">.net</span></a>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Live local weather, 7-day forecasts, UV index, and US air quality (AQI) updated hourly for cities worldwide.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Live local weather, 7-day forecasts, UV index, and US air quality (AQI) updated hourly for {len(CITIES)} cities worldwide.</p>
       </div>
       <div>
         <h3 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider">Popular Cities</h3>
         <ul class="space-y-1.5 text-xs text-slate-600">
           <li><a href="/us/texas/austin/" class="inline-block py-1 hover:text-sky-600">Austin, TX</a></li>
+          <li><a href="/us/florida/miami/" class="inline-block py-1 hover:text-sky-600">Miami, FL</a></li>
           <li><a href="/us/new-york/new-york/" class="inline-block py-1 hover:text-sky-600">New York, NY</a></li>
           <li><a href="/uk/england/london/" class="inline-block py-1 hover:text-sky-600">London, UK</a></li>
-          <li><a href="/ca/ontario/toronto/" class="inline-block py-1 hover:text-sky-600">Toronto, CA</a></li>
-          <li><a href="/au/new-south-wales/sydney/" class="inline-block py-1 hover:text-sky-600">Sydney, AU</a></li>
+          <li><a href="/in/maharashtra/mumbai/" class="inline-block py-1 hover:text-sky-600">Mumbai, IN</a></li>
         </ul>
       </div>
       <div>
@@ -308,7 +345,65 @@ def fetch_all_city_data(cities: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 # Renderers
 # ---------------------------------------------------------------------------
-def render_city_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Dict[str, Any]) -> str:
+def build_activity_cards(temp_c: Any, rain_today: int, uv_max: float, aqi_val: Any) -> str:
+    """Generate actionable Go / No-Go cards to increase engagement and time on page."""
+    t = temp_c if isinstance(temp_c, (int, float)) else 22
+    a = aqi_val if isinstance(aqi_val, (int, float)) else 35
+
+    # 1. Running & Cycling
+    if a > 100 or rain_today >= 70:
+        run_status, run_cls, run_note = "No-Go", "badge-bad", "Move heavy cardio indoors today due to air quality or rain."
+    elif t >= 33 or t <= 1 or rain_today >= 45:
+        run_status, run_cls, run_note = "Caution", "badge-warn", "Hydrate well or aim for early morning / evening windows."
+    else:
+        run_status, run_cls, run_note = "Go", "badge-go", "Comfortable conditions for outdoor running or cycling."
+
+    # 2. Sun & UV Safety
+    if uv_max >= 8:
+        uv_status, uv_cls, uv_note = "Very High", "badge-bad", "Use SPF 50+, sunglasses, and seek shade between 11 AM–3 PM."
+    elif uv_max >= 6:
+        uv_status, uv_cls, uv_note = "High", "badge-warn", "Apply broad-spectrum sunscreen before heading outside."
+    else:
+        uv_status, uv_cls, uv_note = "Low / Mod", "badge-go", "Minimal UV risk today for normal outdoor plans."
+
+    # 3. Air Quality
+    if a > 100:
+        aq_status, aq_cls, aq_note = "Unhealthy", "badge-bad", f"US AQI is {int(a)}. Sensitive groups should limit outdoor time."
+    elif a > 50:
+        aq_status, aq_cls, aq_note = "Moderate", "badge-warn", f"US AQI is {int(a)}. Acceptable for most outdoor activities."
+    else:
+        aq_status, aq_cls, aq_note = "Good", "badge-go", f"US AQI is {int(a)}. Clean, breathable air right now."
+
+    # 4. Car Wash & Outdoor Chores
+    if rain_today >= 50 or t <= 0:
+        ch_status, ch_cls, ch_note = "Skip Today", "badge-bad", f"{rain_today}% rain risk or freezing temps—better to wait."
+    else:
+        ch_status, ch_cls, ch_note = "Go", "badge-go", "Great drying window with low chance of rain today."
+
+    cards = [
+        ("Running & Cycling", run_status, run_cls, run_note),
+        ("Sun & UV Safety", uv_status, uv_cls, uv_note),
+        ("Air Quality", aq_status, aq_cls, aq_note),
+        ("Car Wash & Chores", ch_status, ch_cls, ch_note),
+    ]
+    return "".join(
+        f'<div class="p-4 rounded-xl border border-slate-200 bg-slate-50">'
+        f'<div class="flex items-center justify-between gap-2 mb-2">'
+        f'<span class="font-bold text-sm text-slate-900">{title}</span>'
+        f'<span class="text-xs font-bold px-2.5 py-0.5 rounded-full {cls}">{status}</span>'
+        f'</div>'
+        f'<p class="text-xs text-slate-600 leading-relaxed">{note}</p>'
+        f'</div>'
+        for title, status, cls, note in cards
+    )
+
+
+def render_city_html(
+    city: Dict[str, Any],
+    weather: Dict[str, Any],
+    aqi_data: Dict[str, Any],
+    all_cities: List[Dict[str, Any]],
+) -> str:
     """Render a single pre-rendered, responsive, schema-enabled city page."""
     rel_url = city_path(city)
     canonical = f"{SITE_URL}{rel_url}"
@@ -328,6 +423,8 @@ def render_city_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Di
     temp_str = f"{round(temp_c)}°C" if isinstance(temp_c, (int, float)) else "--"
     feels_str = f"{round(feels_c)}°C" if isinstance(feels_c, (int, float)) else "--"
     wind_str = f"{round(wind_kmh)} km/h" if isinstance(wind_kmh, (int, float)) else "--"
+    temp_attr = f"{temp_c}" if isinstance(temp_c, (int, float)) else ""
+    feels_attr = f"{feels_c}" if isinstance(feels_c, (int, float)) else ""
 
     # Build 7-day forecast rows
     times = daily.get("time") or []
@@ -336,17 +433,33 @@ def render_city_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Di
     rain_list = daily.get("precipitation_probability_max") or []
     rows_html = ""
     for i, day_str in enumerate(times[:7]):
-        hi = f"{round(hi_list[i])}°C" if i < len(hi_list) and hi_list[i] is not None else "--"
-        lo = f"{round(lo_list[i])}°C" if i < len(lo_list) and lo_list[i] is not None else "--"
+        hi_val = hi_list[i] if i < len(hi_list) and isinstance(hi_list[i], (int, float)) else None
+        lo_val = lo_list[i] if i < len(lo_list) and isinstance(lo_list[i], (int, float)) else None
+        hi = f"{round(hi_val)}°C" if hi_val is not None else "--"
+        lo = f"{round(lo_val)}°C" if lo_val is not None else "--"
+        hi_attr = f' data-c="{hi_val}"' if hi_val is not None else ""
+        lo_attr = f' data-c="{lo_val}"' if lo_val is not None else ""
         rp = f"{rain_list[i]}%" if i < len(rain_list) and rain_list[i] is not None else "0%"
         rows_html += (
             f'<tr class="hover:bg-slate-50">'
             f'<td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">{day_str}</td>'
-            f'<td class="py-2.5 px-4 text-sky-700 whitespace-nowrap">{rp}</td>'
-            f'<td class="py-2.5 px-4 font-semibold whitespace-nowrap">{hi} <span class="text-slate-400 font-normal">/ {lo}</span></td>'
+            f'<td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">{rp}</td>'
+            f'<td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval"{hi_attr}>{hi}</span> <span class="text-slate-400 font-normal">/ <span class="tval"{lo_attr}>{lo}</span></span></td>'
             f'</tr>'
         )
 
+    # Nearby / same-country internal links to reduce bounce rate & boost crawl depth
+    related = [c for c in all_cities if c["cc"] == city["cc"] and c["name"] != city["name"]][:6]
+    if len(related) < 6:
+        extras = [c for c in all_cities if c["cc"] != city["cc"] and c["name"] != city["name"]][: 6 - len(related)]
+        related.extend(extras)
+    related_html = "".join(
+        f'<a href="{city_path(rc)}" class="block bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-slate-800 hover:border-sky-400 hover:bg-sky-50 transition">'
+        f'{rc["name"]}, {rc["state"]} &rarr;</a>'
+        for rc in related
+    )
+
+    activity_html = build_activity_cards(temp_c, rain_today, uv_max, aqi_val)
     updated_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     meta_desc = (
         f"Live weather in {city['name']}, {city['state']}: {temp_str} ({condition}), "
@@ -409,11 +522,14 @@ def render_city_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Di
 {get_gtm_body_snippet()}
 {get_header_html('cities')}
   <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10 space-y-6">
-    <nav aria-label="Breadcrumb" class="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
-      <a href="/" class="hover:text-sky-600">Home</a>
-      <span>/</span>
-      <span class="text-slate-800 font-medium">{city['name']}, {city['state']}</span>
-    </nav>
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <nav aria-label="Breadcrumb" class="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
+        <a href="/" class="hover:text-sky-600">Home</a>
+        <span>/</span>
+        <span class="text-slate-800 font-medium">{city['name']}, {city['state']}</span>
+      </nav>
+      <button id="unitToggle" type="button" class="text-xs font-bold bg-white border border-slate-300 hover:border-sky-400 px-3 py-1 rounded-full cursor-pointer transition">Show °F</button>
+    </div>
 
     <section class="bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-5 sm:p-8 shadow-md">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -423,15 +539,22 @@ def render_city_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Di
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 class="text-2xl sm:text-4xl font-extrabold">{city['name']}, {city['state']} Weather</h1>
-          <p class="text-sm text-slate-300 mt-1">{condition} &bull; Feels like {feels_str}</p>
+          <p class="text-sm text-slate-300 mt-1">{condition} &bull; Feels like <span class="tval" data-c="{feels_attr}">{feels_str}</span></p>
         </div>
-        <div class="text-4xl sm:text-5xl font-extrabold tracking-tight">{temp_str}</div>
+        <div class="text-4xl sm:text-5xl font-extrabold tracking-tight"><span class="tval" data-c="{temp_attr}">{temp_str}</span></div>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 text-xs">
         <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">Humidity</div><div class="font-bold text-base mt-0.5">{humidity}%</div></div>
         <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">Wind</div><div class="font-bold text-base mt-0.5">{wind_str}</div></div>
         <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">UV Index</div><div class="font-bold text-base mt-0.5">{uv_max}</div></div>
         <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">US AQI</div><div class="font-bold text-base mt-0.5">{aqi_val}</div></div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+      <h2 class="font-bold text-lg text-slate-900 mb-3">Today's &ldquo;Go / No-Go&rdquo; Activity Scorecard</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {activity_html}
       </div>
     </section>
 
@@ -444,6 +567,13 @@ def render_city_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Di
           </thead>
           <tbody class="divide-y divide-slate-100">{rows_html}</tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
+      <h2 class="font-bold text-lg">Explore More Cities</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {related_html}
       </div>
     </section>
 
@@ -473,6 +603,22 @@ def render_city_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: Di
     </section>
   </main>
 {get_footer_html()}
+  <script>
+    let isF = false;
+    const btn = document.getElementById('unitToggle');
+    if (btn) {{
+      btn.addEventListener('click', () => {{
+        isF = !isF;
+        btn.textContent = isF ? 'Show °C' : 'Show °F';
+        document.querySelectorAll('.tval[data-c]').forEach(el => {{
+          const c = parseFloat(el.getAttribute('data-c'));
+          if (!isNaN(c)) {{
+            el.textContent = isF ? `${{Math.round(c * 9 / 5 + 32)}}°F` : `${{Math.round(c)}}°C`;
+          }}
+        }});
+      }});
+    }}
+  </script>
 </body>
 </html>
 """
@@ -579,7 +725,7 @@ def render_static_page(slug: str, title: str, description: str, body_html: str) 
 
 
 def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
-    """Render the responsive homepage with live auto-location, global search, and 31-city directory."""
+    """Render the responsive homepage with live auto-location, global search, and 65+ city directory."""
     cards_html = ""
     for item in enriched_cities:
         c = item["city"]
@@ -869,7 +1015,7 @@ def main() -> None:
         city = item["city"]
         rel = city_path(city).strip("/")
         out_path = os.path.join(OUT_DIR, rel, "index.html")
-        write_file(out_path, render_city_html(city, item["weather"], item["aqi"]))
+        write_file(out_path, render_city_html(city, item["weather"], item["aqi"], CITIES))
         widget_path = os.path.join(OUT_DIR, "widget", rel, "index.html")
         write_file(widget_path, render_widget_html(city, item["weather"], item["aqi"]))
         sitemap_urls.append(f"{SITE_URL}/{rel}/")
