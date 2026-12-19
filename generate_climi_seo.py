@@ -1,4 +1,4 @@
-"""
+    """
 generate_climi_seo.py
 Complete static-site generator for climi.net.
 
@@ -552,6 +552,12 @@ def render_city_html(
     </section>
 
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+      <p class="text-sm text-slate-700 leading-relaxed">
+        Right now in <strong>{city['name']}, {city['state']}</strong>, it is <strong>{temp_str}</strong> with <strong>{condition}</strong> skies, {humidity}% humidity, and winds at {wind_str}. Today's UV index peaks at {uv_max} with a {rain_today}% chance of rain and a current US AQI of {aqi_val}.
+      </p>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
       <h2 class="font-bold text-lg text-slate-900 mb-3">Today's &ldquo;Go / No-Go&rdquo; Activity Scorecard</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {activity_html}
@@ -589,7 +595,7 @@ def render_city_html(
       </div>
     </section>
 
-    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
+    <section data-nosnippet class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
       <h2 class="font-bold text-lg">Free Embeddable Weather Widget</h2>
       <p class="text-xs text-slate-600">Add live {city['name']} weather to your blog, hotel site, or local directory. Updates automatically every hour.</p>
       <div class="overflow-x-auto">
