@@ -1,4 +1,4 @@
-    """
+"""
 generate_climi_seo.py
 Complete static-site generator for climi.net.
 
