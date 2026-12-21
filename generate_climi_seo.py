@@ -3,12 +3,13 @@ generate_climi_seo.py
 Complete static-site generator for climi.net.
 
 Generates:
-  - dist/index.html (Live auto-location + global search + 65+ city directory hub)
+  - dist/index.html (Live auto-location + global search + priority links + 65+ city directory hub)
   - dist/{country}/{state}/{city}/index.html (Pre-rendered SEO city pages with Activity Scorecard & °C/°F toggle)
   - dist/widget/{country}/{state}/{city}/index.html (Embeddable weather widgets)
   - dist/about/index.html
   - dist/privacy-policy/index.html
   - dist/contact/index.html
+  - dist/_redirects
   - dist/sitemap.xml
   - dist/robots.txt
 """
@@ -100,6 +101,19 @@ CITIES: List[Dict[str, Any]] = [
     {"name": "Amsterdam", "state": "North Holland", "country": "Netherlands", "cc": "nl", "lat": 52.3676, "lon": 4.9041},
     {"name": "Madrid", "state": "Madrid", "country": "Spain", "cc": "es", "lat": 40.4168, "lon": -3.7038},
     {"name": "Rome", "state": "Lazio", "country": "Italy", "cc": "it", "lat": 41.9028, "lon": 12.4964},
+]
+
+PRIORITY_CITIES = [
+    ("Brisbane", "Queensland", "au"),
+    ("Chennai", "Tamil Nadu", "in"),
+    ("Orlando", "Florida", "us"),
+    ("Tucson", "Arizona", "us"),
+    ("Charlotte", "North Carolina", "us"),
+    ("Nashville", "Tennessee", "us"),
+    ("Munich", "Bavaria", "de"),
+    ("Tampa", "Florida", "us"),
+    ("Adelaide", "South Australia", "au"),
+    ("Jacksonville", "Florida", "us"),
 ]
 
 
@@ -730,6 +744,26 @@ def render_static_page(slug: str, title: str, description: str, body_html: str) 
 """
 
 
+def build_priority_links_html() -> str:
+    """Internal-link hub pointing directly to priority city pages awaiting indexation."""
+    items = "".join(
+        f'<a href="/{cc}/{slugify(state)}/{slugify(name)}/" '
+        f'class="block bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2.5 '
+        f'text-xs font-semibold text-slate-800 hover:border-sky-400 hover:bg-sky-50 transition">'
+        f'{name} Weather &amp; AQI &rarr;</a>'
+        for name, state, cc in PRIORITY_CITIES
+    )
+    return (
+        '<section aria-label="Featured Global Cities" class="mt-10 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">'
+        '<div class="flex items-center justify-between gap-2">'
+        '<h2 class="text-lg font-extrabold text-slate-900">Featured Global Cities</h2>'
+        '<span class="text-xs text-slate-500">Direct forecast links</span>'
+        '</div>'
+        f'<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">{items}</div>'
+        '</section>'
+    )
+
+
 def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
     """Render the responsive homepage with live auto-location, global search, and 65+ city directory."""
     cards_html = ""
@@ -751,6 +785,8 @@ def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
             f'</div>'
             f'</a>'
         )
+
+    priority_links_html = build_priority_links_html()
 
     schema_obj = [
         {
@@ -820,6 +856,9 @@ def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
         <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">US AQI</div><div id="liveAQI" class="font-bold text-base mt-0.5">--</div></div>
       </div>
     </section>
+
+    <!-- Priority Internal Links for Crawl Depth -->
+    {priority_links_html}
 
     <!-- Pre-rendered City Directory for SEO -->
     <section id="cities" class="mt-10 scroll-mt-20">
@@ -1051,7 +1090,10 @@ def main() -> None:
         write_file(os.path.join(OUT_DIR, slug, "index.html"), render_static_page(slug, title, desc, body_html))
         sitemap_urls.append(f"{SITE_URL}/{slug}/")
 
-    # 4. Sitemap.xml
+    # 4. Cloudflare Pages _redirects (keeps /lander 301 intact after hourly builds)
+    write_file(os.path.join(OUT_DIR, "_redirects"), "/lander   /   301\n/lander/  /   301\n")
+
+    # 5. Sitemap.xml
     lastmod = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     url_entries = "\n".join(
         f"  <url><loc>{u}</loc><lastmod>{lastmod}</lastmod><changefreq>hourly</changefreq></url>"
@@ -1065,11 +1107,11 @@ def main() -> None:
     )
     write_file(os.path.join(OUT_DIR, "sitemap.xml"), sitemap_xml)
 
-    # 5. robots.txt
+    # 6. robots.txt
     robots_txt = f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
     write_file(os.path.join(OUT_DIR, "robots.txt"), robots_txt)
 
-    print(f"Done! Generated {len(sitemap_urls)} pages + sitemap.xml + robots.txt in '{OUT_DIR}/'.")
+    print(f"Done! Generated {len(sitemap_urls)} pages + _redirects + sitemap.xml + robots.txt in '{OUT_DIR}/'.")
 
 
 if __name__ == "__main__":
