@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://climi.net/</loc><lastmod>2026-12-28</lastmod><changefreq>hourly</changefreq></url>
+  <url><loc>https://climi.net/weather-widget/</loc><lastmod>2026-12-28</lastmod><changefreq>hourly</changefreq></url>
   <url><loc>https://climi.net/us/texas/austin/</loc><lastmod>2026-12-28</lastmod><changefreq>hourly</changefreq></url>
   <url><loc>https://climi.net/us/texas/dallas/</loc><lastmod>2026-12-28</lastmod><changefreq>hourly</changefreq></url>
   <url><loc>https://climi.net/us/texas/houston/</loc><lastmod>2026-12-28</lastmod><changefreq>hourly</changefreq></url>

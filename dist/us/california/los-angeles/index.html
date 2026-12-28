@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Los Angeles, California Weather, UV Index &amp; Air Quality | climi.net</title>
-  <meta name="description" content="Live weather in Los Angeles, California: 11°C (Partly Cloudy), UV index 3.3, rain chance 40%, US AQI 56, and 7-day forecast." />
+  <title>Los Angeles Weather, AQI &amp; UV Forecast | climi.net</title>
+  <meta name="description" content="Live Los Angeles, California weather: 12°C (Partly Cloudy), UV 3.3, rain 40%, AQI 56, plus 7-day forecast on climi.net." />
   <link rel="canonical" href="https://climi.net/us/california/los-angeles/" />
   <script type="application/ld+json">[
   {
@@ -34,7 +34,7 @@
         "name": "What is the weather in Los Angeles right now?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "It is currently 11\u00b0C (Partly Cloudy) in Los Angeles, California with humidity at 31% and wind speed of 10 km/h."
+          "text": "It is currently 12\u00b0C (Partly Cloudy) in Los Angeles, California with humidity at 30% and wind speed of 9 km/h."
         }
       },
       {
@@ -60,7 +60,7 @@
     html{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
     body{background:#f8fafc;color:#0f172a;overflow-x:hidden}
     a{color:inherit;text-decoration:none}
-    button,input{font:inherit}
+    button,input,select{font:inherit}
     .sticky{position:sticky}.top-0{top:0}.z-40{z-index:40}.z-30{z-index:30}
     .relative{position:relative}.absolute{position:absolute}.left-0{left:0}.right-0{right:0}
     .block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}
@@ -117,7 +117,7 @@
       .md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:w-80{width:20rem}
     }
     @media(min-width:1024px){
-      .lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
     }
   </style>
 </head>
@@ -135,6 +135,7 @@
       <nav aria-label="Main navigation" class="hidden sm:flex items-center gap-6 text-sm">
         <a href="/" class="text-slate-600 hover:text-slate-900 font-medium transition">Home</a>
         <a href="/#cities" class="text-sky-600 font-semibold">Cities</a>
+        <a href="/weather-widget/" class="text-slate-600 hover:text-slate-900 font-medium transition">Free Widget</a>
         <a href="/about/" class="text-slate-600 hover:text-slate-900 font-medium transition">About</a>
         <a href="/contact/" class="text-slate-600 hover:text-slate-900 font-medium transition">Contact</a>
       </nav>
@@ -145,6 +146,7 @@
     <nav id="mobileMenu" aria-label="Mobile navigation" class="hidden sm:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-2 text-sm shadow-sm">
       <a href="/" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">Home</a>
       <a href="/#cities" class="block py-1.5 text-sky-600 font-semibold">Cities</a>
+      <a href="/weather-widget/" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">Free Widget</a>
       <a href="/about/" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">About</a>
       <a href="/contact/" class="block py-1.5 text-slate-600 hover:text-slate-900 font-medium transition">Contact</a>
     </nav>
@@ -161,19 +163,19 @@
 
     <section class="bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-5 sm:p-8 shadow-md">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <span class="text-xs font-semibold text-sky-300">Updated 2026-12-28 15:40 UTC</span>
+        <span class="text-xs font-semibold text-sky-300">Updated 2026-12-28 16:04 UTC</span>
         <span class="text-xs bg-white/10 px-2.5 py-0.5 rounded-full">United States</span>
       </div>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 class="text-2xl sm:text-4xl font-extrabold">Los Angeles, California Weather</h1>
-          <p class="text-sm text-slate-300 mt-1">Partly Cloudy &bull; Feels like <span class="tval" data-c="6.9">7°C</span></p>
+          <h1 class="text-2xl sm:text-4xl font-extrabold">Los Angeles, California Weather, UV Index &amp; AQI</h1>
+          <p class="text-sm text-slate-300 mt-1">Partly Cloudy &bull; Feels like <span class="tval" data-c="7.4">7°C</span></p>
         </div>
-        <div class="text-4xl sm:text-5xl font-extrabold tracking-tight"><span class="tval" data-c="11.2">11°C</span></div>
+        <div class="text-4xl sm:text-5xl font-extrabold tracking-tight"><span class="tval" data-c="11.6">12°C</span></div>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 text-xs">
-        <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">Humidity</div><div class="font-bold text-base mt-0.5">31%</div></div>
-        <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">Wind</div><div class="font-bold text-base mt-0.5">10 km/h</div></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">Humidity</div><div class="font-bold text-base mt-0.5">30%</div></div>
+        <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">Wind</div><div class="font-bold text-base mt-0.5">9 km/h</div></div>
         <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">UV Index</div><div class="font-bold text-base mt-0.5">3.3</div></div>
         <div class="bg-white/10 rounded-xl p-3"><div class="text-slate-300">US AQI</div><div class="font-bold text-base mt-0.5">56</div></div>
       </div>
@@ -181,7 +183,7 @@
 
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
       <p class="text-sm text-slate-700 leading-relaxed">
-        Right now in <strong>Los Angeles, California</strong>, it is <strong>11°C</strong> with <strong>Partly Cloudy</strong> skies, 31% humidity, and winds at 10 km/h. Today's UV index peaks at 3.3 with a 40% chance of rain and a current US AQI of 56.
+        Right now in <strong>Los Angeles, California</strong>, it is <strong>12°C</strong> with <strong>Partly Cloudy</strong> skies, 30% humidity, and winds at 9 km/h. Today's UV index peaks at 3.3 with a 40% chance of rain and a current US AQI of 56.
       </p>
     </section>
 
@@ -199,7 +201,7 @@
           <thead class="bg-slate-50 text-xs uppercase text-slate-500">
             <tr><th class="py-2.5 px-4">Date</th><th class="py-2.5 px-4">Rain Chance</th><th class="py-2.5 px-4">High / Low</th></tr>
           </thead>
-          <tbody class="divide-y divide-slate-100"><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-28</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">40%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="20.9">21°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="10.2">10°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-29</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">88%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="15.7">16°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="9.1">9°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-30</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">100%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="15.2">15°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="11.1">11°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-31</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">98%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="17.9">18°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="14.6">15°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2027-01-01</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">99%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="17.0">17°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="13.0">13°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2027-01-02</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">74%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="16.3">16°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="10.9">11°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2027-01-03</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">44%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="16.9">17°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="11.0">11°C</span></span></td></tr></tbody>
+          <tbody class="divide-y divide-slate-100"><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-28</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">40%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="20.8">21°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="9.9">10°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-29</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">88%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="15.7">16°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="9.1">9°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-30</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">100%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="15.2">15°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="11.1">11°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2026-12-31</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">98%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="17.9">18°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="14.6">15°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2027-01-01</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">99%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="17.0">17°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="13.0">13°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2027-01-02</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">74%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="16.3">16°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="10.9">11°C</span></span></td></tr><tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">2027-01-03</td><td class="py-2.5 px-4 text-sky-700 font-medium whitespace-nowrap">44%</td><td class="py-2.5 px-4 font-semibold whitespace-nowrap"><span class="tval" data-c="16.9">17°C</span> <span class="text-slate-400 font-normal">/ <span class="tval" data-c="11.0">11°C</span></span></td></tr></tbody>
         </table>
       </div>
     </section>
@@ -215,7 +217,7 @@
       <h2 class="font-bold text-lg">Frequently Asked Questions</h2>
       <div>
         <h3 class="text-sm font-semibold text-slate-900">What is the weather in Los Angeles right now?</h3>
-        <p class="text-xs text-slate-600 mt-1">It is currently 11°C (Partly Cloudy) in Los Angeles, California with humidity at 31% and wind speed of 10 km/h.</p>
+        <p class="text-xs text-slate-600 mt-1">It is currently 12°C (Partly Cloudy) in Los Angeles, California with humidity at 30% and wind speed of 9 km/h.</p>
       </div>
       <div>
         <h3 class="text-sm font-semibold text-slate-900">What is the air quality index (AQI) in Los Angeles today?</h3>
@@ -231,8 +233,9 @@
       </div>
       <textarea id="embedCode" readonly rows="3" style="width:100%;font-family:monospace;font-size:11px;background:#0f172a;color:#7dd3fc;padding:10px;border-radius:10px;border:1px solid #334155;resize:none;">&lt;iframe src="https://climi.net/widget/us/california/los-angeles/" width="300" height="140" frameborder="0" title="Los Angeles, California Weather by climi.net"&gt;&lt;/iframe&gt;
 &lt;p style="font-size:11px;margin:4px 0 0;"&gt;&lt;a href="https://climi.net/us/california/los-angeles/"&gt;Los Angeles Weather by climi.net&lt;/a&gt;&lt;/p&gt;</textarea>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
         <button type="button" onclick="const ta=document.getElementById('embedCode');ta.select();navigator.clipboard&&navigator.clipboard.writeText(ta.value);document.getElementById('copyMsg').style.display='inline';" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition">Copy Embed Code</button>
+        <a href="/weather-widget/" class="text-xs font-semibold text-sky-700 hover:underline">All Widget Options</a>
         <span id="copyMsg" style="display:none;font-size:12px;color:#059669;font-weight:600;">Copied!</span>
       </div>
     </section>
@@ -256,6 +259,7 @@
       <div>
         <h3 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider">Company &amp; Legal</h3>
         <ul class="space-y-1.5 text-xs text-slate-600">
+          <li><a href="/weather-widget/" class="inline-block py-1 hover:text-sky-600">Free Weather Widget</a></li>
           <li><a href="/about/" class="inline-block py-1 hover:text-sky-600">About Us</a></li>
           <li><a href="/contact/" class="inline-block py-1 hover:text-sky-600">Contact</a></li>
           <li><a href="/privacy-policy/" class="inline-block py-1 hover:text-sky-600">Privacy Policy</a></li>
