@@ -4,6 +4,7 @@ Complete static-site generator for climi.net.
 
 Generates:
   - dist/index.html (Live auto-location + global search + priority links + 65+ city directory hub)
+  - dist/weather-widget/index.html (Indexable Zero-JS HTML Weather & AQI Widget landing page)
   - dist/{country}/{state}/{city}/index.html (Pre-rendered SEO city pages with Activity Scorecard & °C/°F toggle)
   - dist/widget/{country}/{state}/{city}/index.html (Embeddable weather widgets)
   - dist/about/index.html
@@ -14,9 +15,11 @@ Generates:
   - dist/robots.txt
 """
 
+import html
 import json
 import os
 import re
+import shutil
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, List
@@ -116,6 +119,19 @@ PRIORITY_CITIES = [
     ("Jacksonville", "Florida", "us"),
 ]
 
+PRIORITY_CITY_CARDS = [
+    ("Tampa, FL", "/us/florida/tampa/", "Live UV Index & AQI"),
+    ("Chicago, IL", "/us/illinois/chicago/", "Air Quality & Weather"),
+    ("Montreal, QC", "/ca/quebec/montreal/", "Live AQI & Forecast"),
+    ("Austin, TX", "/us/texas/austin/", "Weather & UV Index"),
+    ("Miami, FL", "/us/florida/miami/", "Live UV Index & AQI"),
+    ("Dallas, TX", "/us/texas/dallas/", "Live Forecast & AQI"),
+    ("Houston, TX", "/us/texas/houston/", "Weather & Air Quality"),
+    ("Phoenix, AZ", "/us/arizona/phoenix/", "Live UV Index & AQI"),
+]
+
+PRIORITY_CITY_SLUGS = {href.strip("/") for _, href, _ in PRIORITY_CITY_CARDS}
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -151,6 +167,78 @@ def decode_wmo(code: int) -> str:
     return "Thunderstorm"
 
 
+def build_city_seo_tags(city: Dict[str, Any], weather_summary: Dict[str, Any] | None = None) -> Dict[str, str]:
+    """Standardize city title, H1, and meta description with UV/AQI front-loaded."""
+    name = str(city["name"]).strip()
+    state = str(city.get("state") or "").strip()
+    slug = city_path(city).strip("/")
+    is_priority = slug in PRIORITY_CITY_SLUGS or (
+        name.lower(),
+        state.lower(),
+        str(city.get("cc", "")).lower(),
+    ) in {(n.lower(), s.lower(), c.lower()) for n, s, c in PRIORITY_CITIES}
+
+    if is_priority:
+        title = f"{name} Weather, Live UV Index & AQI Today | climi.net"
+        if len(title) > 66:
+            title = f"{name} UV Index, AQI & Weather | climi.net"
+        h1 = f"{name} Weather, UV Index & Air Quality (AQI)"
+    else:
+        title = f"{name} Weather, AQI & UV Forecast | climi.net"
+        h1 = f"{name}, {state} Weather, UV Index & AQI" if state else f"{name} Weather, UV Index & AQI"
+
+    bits: List[str] = []
+    if weather_summary:
+        temp_str = weather_summary.get("temp_str")
+        cond = weather_summary.get("condition")
+        uv_max = weather_summary.get("uv_max")
+        rain_today = weather_summary.get("rain_today")
+        aqi_val = weather_summary.get("aqi_val")
+        if temp_str and cond:
+            bits.append(f"{temp_str} ({cond})")
+        if uv_max is not None:
+            bits.append(f"UV {uv_max}")
+        if rain_today is not None:
+            bits.append(f"rain {rain_today}%")
+        if aqi_val is not None and aqi_val != "N/A":
+            bits.append(f"AQI {aqi_val}")
+
+    if bits:
+        description = f"Live {name}, {state} weather: {', '.join(bits)}, plus 7-day forecast on climi.net."
+    else:
+        description = (
+            f"Live {name}, {state} weather, hourly & 7-day forecast, UV index, "
+            f"air quality (AQI), and outdoor activity scores on climi.net."
+        )
+
+    return {
+        "title": title[:66],
+        "h1": h1,
+        "description": description[:160],
+    }
+
+
+def build_priority_cities_section() -> str:
+    """Zero-JS internal-link strip for high-traction US/North America cities."""
+    cards = "".join(
+        f'<a href="{href}" class="block bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2.5 '
+        f'hover:border-sky-400 hover:bg-sky-50 transition">'
+        f'<span class="block text-xs font-bold text-slate-900">{html.escape(label)}</span>'
+        f'<span class="block text-[11px] text-slate-500 mt-0.5">{html.escape(sub)}</span></a>'
+        for label, href, sub in PRIORITY_CITY_CARDS
+    )
+    return (
+        '<section id="priority-cities" aria-label="Priority US & North America Cities" '
+        'class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">'
+        '<div class="flex items-center justify-between gap-2">'
+        '<h2 class="text-lg font-extrabold text-slate-900">Priority UV Index &amp; AQI Cities</h2>'
+        '<span class="text-xs text-slate-500">High-traction hubs</span>'
+        '</div>'
+        f'<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">{cards}</div>'
+        '</section>'
+    )
+
+
 def get_gtm_head_snippet() -> str:
     """Google Tag Manager <head> snippet."""
     return f"""  <!-- Google Tag Manager -->
@@ -177,7 +265,7 @@ def get_inline_css() -> str:
     html{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
     body{background:#f8fafc;color:#0f172a;overflow-x:hidden}
     a{color:inherit;text-decoration:none}
-    button,input{font:inherit}
+    button,input,select{font:inherit}
     .sticky{position:sticky}.top-0{top:0}.z-40{z-index:40}.z-30{z-index:30}
     .relative{position:relative}.absolute{position:absolute}.left-0{left:0}.right-0{right:0}
     .block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}
@@ -234,7 +322,7 @@ def get_inline_css() -> str:
       .md\\:flex-row{flex-direction:row}.md\\:items-center{align-items:center}.md\\:w-80{width:20rem}
     }
     @media(min-width:1024px){
-      .lg\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .lg\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
     }
   </style>"""
 
@@ -255,6 +343,7 @@ def get_header_html(active_page: str = "") -> str:
       <nav aria-label="Main navigation" class="hidden sm:flex items-center gap-6 text-sm">
         <a href="/" class="{nav_cls('home')}">Home</a>
         <a href="/#cities" class="{nav_cls('cities')}">Cities</a>
+        <a href="/weather-widget/" class="{nav_cls('widget')}">Free Widget</a>
         <a href="/about/" class="{nav_cls('about')}">About</a>
         <a href="/contact/" class="{nav_cls('contact')}">Contact</a>
       </nav>
@@ -265,6 +354,7 @@ def get_header_html(active_page: str = "") -> str:
     <nav id="mobileMenu" aria-label="Mobile navigation" class="hidden sm:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-2 text-sm shadow-sm">
       <a href="/" class="block py-1.5 {nav_cls('home')}">Home</a>
       <a href="/#cities" class="block py-1.5 {nav_cls('cities')}">Cities</a>
+      <a href="/weather-widget/" class="block py-1.5 {nav_cls('widget')}">Free Widget</a>
       <a href="/about/" class="block py-1.5 {nav_cls('about')}">About</a>
       <a href="/contact/" class="block py-1.5 {nav_cls('contact')}">Contact</a>
     </nav>
@@ -293,6 +383,7 @@ def get_footer_html() -> str:
       <div>
         <h3 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider">Company &amp; Legal</h3>
         <ul class="space-y-1.5 text-xs text-slate-600">
+          <li><a href="/weather-widget/" class="inline-block py-1 hover:text-sky-600">Free Weather Widget</a></li>
           <li><a href="/about/" class="inline-block py-1 hover:text-sky-600">About Us</a></li>
           <li><a href="/contact/" class="inline-block py-1 hover:text-sky-600">Contact</a></li>
           <li><a href="/privacy-policy/" class="inline-block py-1 hover:text-sky-600">Privacy Policy</a></li>
@@ -364,7 +455,6 @@ def build_activity_cards(temp_c: Any, rain_today: int, uv_max: float, aqi_val: A
     t = temp_c if isinstance(temp_c, (int, float)) else 22
     a = aqi_val if isinstance(aqi_val, (int, float)) else 35
 
-    # 1. Running & Cycling
     if a > 100 or rain_today >= 70:
         run_status, run_cls, run_note = "No-Go", "badge-bad", "Move heavy cardio indoors today due to air quality or rain."
     elif t >= 33 or t <= 1 or rain_today >= 45:
@@ -372,7 +462,6 @@ def build_activity_cards(temp_c: Any, rain_today: int, uv_max: float, aqi_val: A
     else:
         run_status, run_cls, run_note = "Go", "badge-go", "Comfortable conditions for outdoor running or cycling."
 
-    # 2. Sun & UV Safety
     if uv_max >= 8:
         uv_status, uv_cls, uv_note = "Very High", "badge-bad", "Use SPF 50+, sunglasses, and seek shade between 11 AM–3 PM."
     elif uv_max >= 6:
@@ -380,7 +469,6 @@ def build_activity_cards(temp_c: Any, rain_today: int, uv_max: float, aqi_val: A
     else:
         uv_status, uv_cls, uv_note = "Low / Mod", "badge-go", "Minimal UV risk today for normal outdoor plans."
 
-    # 3. Air Quality
     if a > 100:
         aq_status, aq_cls, aq_note = "Unhealthy", "badge-bad", f"US AQI is {int(a)}. Sensitive groups should limit outdoor time."
     elif a > 50:
@@ -388,7 +476,6 @@ def build_activity_cards(temp_c: Any, rain_today: int, uv_max: float, aqi_val: A
     else:
         aq_status, aq_cls, aq_note = "Good", "badge-go", f"US AQI is {int(a)}. Clean, breathable air right now."
 
-    # 4. Car Wash & Outdoor Chores
     if rain_today >= 50 or t <= 0:
         ch_status, ch_cls, ch_note = "Skip Today", "badge-bad", f"{rain_today}% rain risk or freezing temps—better to wait."
     else:
@@ -440,7 +527,17 @@ def render_city_html(
     temp_attr = f"{temp_c}" if isinstance(temp_c, (int, float)) else ""
     feels_attr = f"{feels_c}" if isinstance(feels_c, (int, float)) else ""
 
-    # Build 7-day forecast rows
+    seo = build_city_seo_tags(
+        city,
+        {
+            "temp_str": temp_str,
+            "condition": condition,
+            "uv_max": uv_max,
+            "rain_today": rain_today,
+            "aqi_val": aqi_val,
+        },
+    )
+
     times = daily.get("time") or []
     hi_list = daily.get("temperature_2m_max") or []
     lo_list = daily.get("temperature_2m_min") or []
@@ -462,7 +559,6 @@ def render_city_html(
             f'</tr>'
         )
 
-    # Nearby / same-country internal links to reduce bounce rate & boost crawl depth
     related = [c for c in all_cities if c["cc"] == city["cc"] and c["name"] != city["name"]][:6]
     if len(related) < 6:
         extras = [c for c in all_cities if c["cc"] != city["cc"] and c["name"] != city["name"]][: 6 - len(related)]
@@ -475,10 +571,6 @@ def render_city_html(
 
     activity_html = build_activity_cards(temp_c, rain_today, uv_max, aqi_val)
     updated_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    meta_desc = (
-        f"Live weather in {city['name']}, {city['state']}: {temp_str} ({condition}), "
-        f"UV index {uv_max}, rain chance {rain_today}%, US AQI {aqi_val}, and 7-day forecast."
-    )
 
     schema_obj = [
         {
@@ -525,8 +617,8 @@ def render_city_html(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{city['name']}, {city['state']} Weather, UV Index &amp; Air Quality | climi.net</title>
-  <meta name="description" content="{meta_desc}" />
+  <title>{html.escape(seo['title'])}</title>
+  <meta name="description" content="{html.escape(seo['description'])}" />
   <link rel="canonical" href="{canonical}" />
   <script type="application/ld+json">{schema_json}</script>
 {get_gtm_head_snippet()}
@@ -552,7 +644,7 @@ def render_city_html(
       </div>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 class="text-2xl sm:text-4xl font-extrabold">{city['name']}, {city['state']} Weather</h1>
+          <h1 class="text-2xl sm:text-4xl font-extrabold">{html.escape(seo['h1'])}</h1>
           <p class="text-sm text-slate-300 mt-1">{condition} &bull; Feels like <span class="tval" data-c="{feels_attr}">{feels_str}</span></p>
         </div>
         <div class="text-4xl sm:text-5xl font-extrabold tracking-tight"><span class="tval" data-c="{temp_attr}">{temp_str}</span></div>
@@ -616,8 +708,9 @@ def render_city_html(
         <iframe src="/widget{rel_url}" width="300" height="140" frameborder="0" title="{city['name']} Weather Widget" style="border:1px solid #e2e8f0;border-radius:12px;"></iframe>
       </div>
       <textarea id="embedCode" readonly rows="3" style="width:100%;font-family:monospace;font-size:11px;background:#0f172a;color:#7dd3fc;padding:10px;border-radius:10px;border:1px solid #334155;resize:none;">{embed_snippet}</textarea>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
         <button type="button" onclick="const ta=document.getElementById('embedCode');ta.select();navigator.clipboard&&navigator.clipboard.writeText(ta.value);document.getElementById('copyMsg').style.display='inline';" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer transition">Copy Embed Code</button>
+        <a href="/weather-widget/" class="text-xs font-semibold text-sky-700 hover:underline">All Widget Options</a>
         <span id="copyMsg" style="display:none;font-size:12px;color:#059669;font-weight:600;">Copied!</span>
       </div>
     </section>
@@ -687,6 +780,125 @@ def render_widget_html(city: Dict[str, Any], weather: Dict[str, Any], aqi_data: 
     <span>UV {uv_max} &bull; AQI {aqi_val}</span>
     <a href="{canonical}" target="_blank" rel="noopener">climi.net</a>
   </div>
+</body>
+</html>
+"""
+
+
+def render_widget_landing_page(enriched_cities: List[Dict[str, Any]]) -> str:
+    """Render an indexable /weather-widget/ hub for free zero-JS weather & AQI embeds."""
+    canonical = f"{SITE_URL}/weather-widget/"
+    options_html = ""
+    for item in enriched_cities:
+        c = item["city"]
+        rel = city_path(c)
+        label = f"{c['name']}, {c['state']} ({c['country']})"
+        selected = " selected" if rel == "/us/florida/tampa/" else ""
+        options_html += f'<option value="{rel}" data-label="{html.escape(c["name"])} Weather by climi.net"{selected}>{html.escape(label)}</option>'
+
+    schema_json = json.dumps(
+        [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "name": "Free Weather & AQI Widget for Websites",
+                "url": canonical,
+                "description": "Free zero-JS HTML weather, UV index, and US AQI embed widget for websites, blogs, and Notion.",
+            },
+            {
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Free Weather Widget", "item": canonical},
+                ],
+            },
+        ],
+        indent=2,
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Weather &amp; AQI Widget (Zero-JS HTML) | climi.net</title>
+  <meta name="description" content="Embed a free, zero-JS weather, UV index, and US AQI widget on any website. No API key or signup required." />
+  <link rel="canonical" href="{canonical}" />
+  <script type="application/ld+json">{schema_json}</script>
+{get_gtm_head_snippet()}
+{get_inline_css()}
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased overflow-x-hidden">
+{get_gtm_body_snippet()}
+{get_header_html('widget')}
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+    <section class="bg-gradient-to-br from-slate-900 to-sky-950 text-white rounded-2xl p-5 sm:p-8 shadow-md space-y-3">
+      <span class="text-xs font-semibold text-sky-300 uppercase tracking-wider">Free Forever &bull; Zero-JS Embed</span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold">Free Embeddable Weather, UV &amp; AQI Widget</h1>
+      <p class="text-sm text-slate-300 max-w-2xl">Add hourly updated weather, UV index, and US AQI to any blog, hotel site, WordPress page, or Notion doc with a lightweight HTML snippet. No API key or account needed.</p>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+        <div>
+          <label for="widgetCitySelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Choose City</label>
+          <select id="widgetCitySelect" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            {options_html}
+          </select>
+        </div>
+        <div class="text-xs text-slate-500">
+          Attribution link stays in the free snippet so the widget stays free.
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <iframe id="widgetPreviewFrame" src="/widget/us/florida/tampa/" width="320" height="145" frameborder="0" title="Tampa Weather Widget Preview" style="border:1px solid #e2e8f0;border-radius:12px;"></iframe>
+      </div>
+
+      <textarea id="widgetSnippetBox" readonly rows="4" style="width:100%;font-family:monospace;font-size:11px;background:#0f172a;color:#7dd3fc;padding:12px;border-radius:12px;border:1px solid #334155;"></textarea>
+
+      <div class="flex items-center gap-3 flex-wrap">
+        <button id="copyWidgetBtn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer transition">Copy HTML Snippet</button>
+        <span id="widgetCopyMsg" class="hidden text-xs font-semibold text-emerald-700">Copied to clipboard!</span>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-600">
+      <div><strong class="block text-slate-900 text-sm mb-1">1. Zero-JS Core</strong>No heavy client scripts or third-party trackers slowing down your page.</div>
+      <div><strong class="block text-slate-900 text-sm mb-1">2. UV &amp; AQI Ready</strong>Displays live temperature, condition, peak UV index, and US AQI.</div>
+      <div><strong class="block text-slate-900 text-sm mb-1">3. Works Everywhere</strong>Paste into WordPress Custom HTML, Blogger, static HTML, or embeds.</div>
+    </section>
+  </main>
+{get_footer_html()}
+  <script>
+    const sel = document.getElementById('widgetCitySelect');
+    const frame = document.getElementById('widgetPreviewFrame');
+    const box = document.getElementById('widgetSnippetBox');
+    const copyBtn = document.getElementById('copyWidgetBtn');
+    const copyMsg = document.getElementById('widgetCopyMsg');
+
+    function updateWidgetSnippet() {{
+      const rel = sel.value;
+      const opt = sel.options[sel.selectedIndex];
+      const lbl = opt ? opt.getAttribute('data-label') : 'Weather by climi.net';
+      frame.src = `/widget${{rel}}`;
+      box.value =
+        `<iframe src="${{location.origin}}/widget${{rel}}" width="300" height="140" frameborder="0" title="${{lbl}}"></iframe>\\n` +
+        `<p style="font-size:11px;margin:4px 0 0;"><a href="${{location.origin}}${{rel}}">${{lbl}}</a></p>`;
+    }}
+
+    sel.addEventListener('change', updateWidgetSnippet);
+    copyBtn.addEventListener('click', () => {{
+      box.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        navigator.clipboard.writeText(box.value);
+      }}
+      copyMsg.classList.remove('hidden');
+    }});
+
+    updateWidgetSnippet();
+  </script>
 </body>
 </html>
 """
@@ -786,6 +998,7 @@ def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
             f'</a>'
         )
 
+    priority_strip_html = build_priority_cities_section()
     priority_links_html = build_priority_links_html()
 
     schema_obj = [
@@ -857,6 +1070,9 @@ def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
       </div>
     </section>
 
+    <!-- Priority US & North America Strip -->
+    {priority_strip_html}
+
     <!-- Priority Internal Links for Crawl Depth -->
     {priority_links_html}
 
@@ -875,9 +1091,9 @@ def render_homepage(enriched_cities: List[Dict[str, Any]]) -> str:
     <section class="mt-10 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h2 class="font-bold text-lg text-slate-900">Free Embeddable Weather Widget</h2>
-        <p class="text-xs text-slate-600 mt-1 max-w-xl">Own a blog, hotel, or local site? Pick any city above to copy a lightweight, hourly updated weather widget for free.</p>
+        <p class="text-xs text-slate-600 mt-1 max-w-xl">Own a blog, hotel, or local site? Pick any city or copy our zero-JS HTML widget for free.</p>
       </div>
-      <a href="/us/texas/austin/" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shrink-0 text-center">Preview Widget</a>
+      <a href="/weather-widget/" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shrink-0 text-center">Get Free Widget</a>
     </section>
   </main>
 {get_footer_html()}
@@ -1045,17 +1261,28 @@ def write_file(path: str, content: str) -> None:
         fh.write(content)
 
 
+def retire_legacy_ie_dir(out_dir: str) -> None:
+    """Remove stale dist/ie output during rebuilds."""
+    legacy_dir = os.path.join(out_dir, "ie")
+    if os.path.isdir(legacy_dir):
+        shutil.rmtree(legacy_dir)
+
+
 def main() -> None:
     """Generate the entire climi.net static site inside dist/."""
     print(f"Building climi.net for {len(CITIES)} cities...")
+    retire_legacy_ie_dir(OUT_DIR)
     enriched = fetch_all_city_data(CITIES)
 
-    sitemap_urls: List[str] = [f"{SITE_URL}/"]
+    sitemap_urls: List[str] = [f"{SITE_URL}/", f"{SITE_URL}/weather-widget/"]
 
     # 1. Homepage
     write_file(os.path.join(OUT_DIR, "index.html"), render_homepage(enriched))
 
-    # 2. City pages + Embeddable widgets
+    # 2. Indexable Widget Landing Page
+    write_file(os.path.join(OUT_DIR, "weather-widget", "index.html"), render_widget_landing_page(enriched))
+
+    # 3. City pages + Embeddable widgets
     for item in enriched:
         city = item["city"]
         rel = city_path(city).strip("/")
@@ -1065,7 +1292,7 @@ def main() -> None:
         write_file(widget_path, render_widget_html(city, item["weather"], item["aqi"]))
         sitemap_urls.append(f"{SITE_URL}/{rel}/")
 
-    # 3. Trust / AdSense-ready pages
+    # 4. Trust / AdSense-ready pages
     trust_pages = [
         (
             "about",
@@ -1090,10 +1317,13 @@ def main() -> None:
         write_file(os.path.join(OUT_DIR, slug, "index.html"), render_static_page(slug, title, desc, body_html))
         sitemap_urls.append(f"{SITE_URL}/{slug}/")
 
-    # 4. Cloudflare Pages _redirects (keeps /lander 301 intact after hourly builds)
-    write_file(os.path.join(OUT_DIR, "_redirects"), "/lander   /   301\n/lander/  /   301\n")
+    # 5. Cloudflare Pages _redirects (keeps /lander and retires /ie/* after hourly builds)
+    write_file(
+        os.path.join(OUT_DIR, "_redirects"),
+        "/lander   /   301\n/lander/  /   301\n/ie/*     /   301\n",
+    )
 
-    # 5. Sitemap.xml
+    # 6. Sitemap.xml
     lastmod = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     url_entries = "\n".join(
         f"  <url><loc>{u}</loc><lastmod>{lastmod}</lastmod><changefreq>hourly</changefreq></url>"
@@ -1107,7 +1337,7 @@ def main() -> None:
     )
     write_file(os.path.join(OUT_DIR, "sitemap.xml"), sitemap_xml)
 
-    # 6. robots.txt
+    # 7. robots.txt
     robots_txt = f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
     write_file(os.path.join(OUT_DIR, "robots.txt"), robots_txt)
 
