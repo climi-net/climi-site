@@ -113,8 +113,8 @@
   <!-- End Google Tag Manager (noscript) -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-2 shrink-0">
-        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">C</span>
+      <a href="/" class="flex items-center gap-2 shrink-0" style="padding-left:2px;">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shrink-0">C</span>
         <span class="font-extrabold text-xl tracking-tight text-slate-900">climi<span class="text-sky-600">.net</span></span>
       </a>
       <nav aria-label="Main navigation" class="hidden sm:flex items-center gap-6 text-sm">
@@ -157,7 +157,7 @@
       </div>
 
       <div class="overflow-x-auto">
-        <iframe id="widgetPreviewFrame" src="/widget/us/florida/tampa/" width="320" height="145" frameborder="0" title="Tampa Weather Widget Preview" style="border:1px solid #e2e8f0;border-radius:12px;"></iframe>
+        <iframe id="widgetPreviewFrame" src="/widget/us/florida/tampa/" style="width:100%;max-width:340px;height:145px;border:1px solid #e2e8f0;border-radius:12px;" frameborder="0" title="Tampa Weather Widget Preview"></iframe>
       </div>
 
       <textarea id="widgetSnippetBox" readonly rows="4" style="width:100%;font-family:monospace;font-size:11px;background:#0f172a;color:#7dd3fc;padding:12px;border-radius:12px;border:1px solid #334155;"></textarea>
@@ -218,7 +218,7 @@
       const lbl = opt ? opt.getAttribute('data-label') : 'Weather by climi.net';
       frame.src = `/widget${rel}`;
       box.value =
-        `<iframe src="${location.origin}/widget${rel}" width="300" height="140" frameborder="0" title="${lbl}"></iframe>\n` +
+        `<iframe src="${location.origin}/widget${rel}" width="100%" height="145" style="max-width:320px;border:1px solid #e2e8f0;border-radius:12px;" frameborder="0" title="${lbl}"></iframe>\n` +
         `<p style="font-size:11px;margin:4px 0 0;"><a href="${location.origin}${rel}">${lbl}</a></p>`;
     }
 
